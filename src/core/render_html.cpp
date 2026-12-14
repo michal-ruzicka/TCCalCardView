@@ -61,7 +61,7 @@ nav.index { columns: 3 180px; background: var(--card); border: 1px solid var(--l
 nav.index a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 article.card { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
                border-radius: 8px; padding: 16px 18px; margin: 0 0 14px; }
-article.kind-contact { border-left-color: var(--line); }
+article.kind-contact, article.kind-message { border-left-color: var(--line); }
 .card-head { display: flex; gap: 16px; align-items: center; margin-bottom: 10px; }
 .avatar { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
           background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center;
@@ -214,6 +214,7 @@ const char* KindClass(Card::Kind k)
         case Card::Kind::Journal: return "kind-journal";
         case Card::Kind::FreeBusy: return "kind-freebusy";
         case Card::Kind::Contact: return "kind-contact";
+        case Card::Kind::Message: return "kind-message";
     }
     return "";
 }

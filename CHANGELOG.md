@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cancelled occurrences linked to their own cards), reminders, attachments, tasks, journal
   entries, free/busy, and contact cards with photos, an index for address
   books and links between group members.
+- **E-mail messages (`.eml`)** that carry an invitation or a contact card:
+  the calendar and contact parts are found in any MIME structure (also in
+  forwarded messages and attachments, in any transfer encoding and
+  charset) and shown below the message's sender, recipients, date and
+  subject. Other e-mails are left to the next plugin.
 - **Offline, script-free page view** in the WebView2 Runtime that Windows
   provides, with a plain-text view when it is missing (or `Renderer=text`).
 - **Lister commands:** copy, select all, find, print, dark mode, thumbnails

@@ -17,7 +17,8 @@ src/core/      portable C++17 core: no Win32, no third-party code
                  its expansion (ExpandRRule), vCalendar 1.0 rule conversion;
                  Environment = platform hooks
   vcard.* icalendar.*  format models built from the component tree
-  document.*     entry point: bytes -> Document -> RenderHtml / RenderText
+  mime.*         e-mail (.eml): headers, MIME walk, calendar/contact parts
+  document.*     entry point: bytes (or an e-mail) -> Document -> RenderHtml / RenderText
   view.*         presentation model shared by both renderers
 src/plugin/    the Windows Lister plugin: exports (TCCalCardView.cpp),
                WebView2 host (webview.cpp), Windows Environment + INI (winutil.cpp)

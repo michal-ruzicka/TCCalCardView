@@ -1039,12 +1039,63 @@ Card ContactCard(const Contact& c, const Environment& env, size_t index, const U
     return card;
 }
 
+std::string SizeText(size_t n)
+{
+    return n < 1024 ? std::to_string(n) + " bytes" : std::to_string((n + 1023) / 1024) + " KB";
+}
+
+// The e-mail an invitation arrived in: who sent it to whom, when, and
+// which of its parts the cards below come from.
+Card MessageCard(const Message& m, const Environment& env)
+{
+    Card card;
+    card.kind = Card::Kind::Message;
+    card.anchor = "message";
+    card.title = m.subject.empty() ? "(no subject)" : m.subject;
+    card.subtitles.push_back("E-mail message");
+    auto& f = card.fields;
+    if (!m.from.empty()) f.push_back(TextField("From", m.from));
+    if (!m.sender.empty() && m.sender != m.from) f.push_back(TextField("Sent by", m.sender));
+    if (!m.replyTo.empty() && m.replyTo != m.from) f.push_back(TextField("Reply to", m.replyTo));
+    if (!m.to.empty()) f.push_back(TextField("To", m.to));
+    if (!m.cc.empty()) f.push_back(TextField("Cc", m.cc));
+    static const Calendar kNoCalendar;
+    // In the reader's time; the UTC line InstantText would add says nothing here.
+    const TimeText date{m.date.IsValid() ? InstantText(m.date, kNoCalendar, env).primary : m.dateText, {}};
+    AddTimeField(f, "Date", date);
+
+    Field parts;
+    parts.label = "Contains";
+    for (const auto& p : m.parts) {
+        std::vector<Span> spans;
+        spans.push_back(Text(p.fileName.empty() ? p.contentType : p.fileName, Span::Style::Strong));
+        std::string info = p.fileName.empty() ? std::string() : p.contentType + ", ";
+        if (!p.method.empty()) info += "method " + p.method + ", ";
+        info += SizeText(p.size);
+        spans.push_back(Text("  (" + info + ")", Span::Style::Muted));
+        parts.lines.push_back(LineOf(std::move(spans)));
+    }
+    if (m.otherAttachments)
+        parts.lines.push_back(LineOf({Text(std::to_string(m.otherAttachments) +
+                                               (m.otherAttachments == 1 ? " other attachment" : " other attachments") +
+                                               ", not shown",
+                                           Span::Style::Muted)}));
+    if (!parts.lines.empty()) f.push_back(std::move(parts));
+    return card;
+}
+
 }  // namespace
 
 View BuildView(const Document& doc, const Environment& env)
 {
     View v;
     v.warnings = doc.warnings;
+    if (doc.isMessage) {
+        v.cards.push_back(MessageCard(doc.message, env));
+        if (doc.Empty())
+            v.banners.push_back({"No calendar or contact data",
+                                 "This e-mail message carries no invitation, event, task or contact card.", Tone::Info});
+    }
     size_t itemIndex = 0;
     size_t events = 0, todos = 0, journals = 0, fb = 0;
     size_t expandedSeries = 0;
@@ -1114,6 +1165,8 @@ View BuildView(const Document& doc, const Environment& env)
                 v.index.emplace_back("contact" + std::to_string(i + 1), doc.contacts[i].DisplayName());
     }
     v.details.insert(v.details.begin(), TextField("Format", doc.format));
+    if (doc.isMessage && !doc.message.messageId.empty())
+        v.details.insert(v.details.begin() + 1, TextField("Message-ID", doc.message.messageId));
     return v;
 }
 

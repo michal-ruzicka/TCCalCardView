@@ -1,0 +1,42 @@
+Received: from mail.example.net (mail.example.net [192.0.2.25])
+	by mx.example.com with ESMTPS; Thu, 11 Feb 2027 10:15:40 +0100
+From: "Sample, Bob" <bob@example.com>
+To: "Example, Alice" <alice@example.com>
+Subject: =?utf-8?B?QWNjZXB0ZWQ6IFF1YXJ0ZXJseSBwbGFubmluZyDigJMgUHJvamVjdCBMaWdodGhvdXNl?=
+Date: Thu, 11 Feb 2027 09:15:31 +0000
+Message-ID: <reply-0002@mail.example.net>
+Accept-Language: en-US
+Content-Language: en-US
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+	boundary="_000_reply0002_"
+
+--_000_reply0002_
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: quoted-printable
+
+Looking forward to it. I will bring the budget figures.
+
+--_000_reply0002_
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: quoted-printable
+
+<html><body><p>Looking forward to it. I will bring the budget figures.</p></body></html>
+
+--_000_reply0002_
+Content-Type: text/calendar; charset="utf-8"; method=REPLY
+Content-Transfer-Encoding: base64
+
+QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL0V4YW1wbGUgQ29ycC4vL0V4
+YW1wbGUgQ2FsZW5kYXIgNC4yLy9FTg0KTUVUSE9EOlJFUExZDQpCRUdJTjpWRVZFTlQNClVJRDoz
+ZjFjMmI3ZS0wZDU1LTRhNWUtOWM0MS03ZDFlMmY5YTZiMDFAY2FsZW5kYXIuZXhhbXBsZS5jb20N
+CkRUU1RBTVA6MjAyNzAyMTFUMDkxNTAwWg0KU0VRVUVOQ0U6MA0KU1VNTUFSWTpBY2NlcHRlZDog
+UXVhcnRlcmx5IHBsYW5uaW5nOiBQcm9qZWN0IExpZ2h0aG91c2UNCkRUU1RBUlQ6MjAyNzAzMTZU
+MTMwMDAwWg0KRFRFTkQ6MjAyNzAzMTZUMTQzMDAwWg0KT1JHQU5JWkVSO0NOPUFsaWNlIEV4YW1w
+bGU6bWFpbHRvOmFsaWNlQGV4YW1wbGUuY29tDQpBVFRFTkRFRTtDTj1Cb2IgU2FtcGxlO1BBUlRT
+VEFUPUFDQ0VQVEVEO1gtUkVTUE9OU0UtQ09NTUVOVD0iTG9va2luZyBmb3J3YQ0KIHJkIHRvIGl0
+LiBJIHdpbGwgYnJpbmcgdGhlIGJ1ZGdldCBmaWd1cmVzLiI6bWFpbHRvOmJvYkBleGFtcGxlLmNv
+bQ0KUkVRVUVTVC1TVEFUVVM6Mi4wO1N1Y2Nlc3MNCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVIN
+Cg==
+
+--_000_reply0002_--

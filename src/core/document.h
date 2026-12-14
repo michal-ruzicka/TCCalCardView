@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "icalendar.h"
+#include "mime.h"
 #include "vcard.h"
 
 namespace calcard {
@@ -21,12 +22,17 @@ struct Document {
     std::vector<Contact> contacts;
     std::vector<std::string> warnings;
     std::string format;                 // "iCalendar 2.0", "vCard 3.0", "vCard 2.1, 3.0", ...
+    // Set when the file is an e-mail message (.eml): its headers and the
+    // parts the calendars and contacts above came from.
+    bool isMessage = false;
+    Message message;
 
     bool Empty() const;
     // The first embedded contact photo (or logo), for thumbnails; null if none.
     const Media* FirstPicture() const;
 };
 
+// Reads a calendar or contact file, or an e-mail message carrying them.
 Document ParseDocument(std::string_view fileBytes, const ParseOptions& options = {});
 
 struct RenderOptions {

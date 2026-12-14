@@ -386,9 +386,21 @@ layout.
 
 ```
 file bytes ─▶ contentline ─▶ vcard / icalendar ─▶ Document ─▶ view ─▶ render_html ─▶ WebView2
-             (lines, params,   (Contact, Calendar,              (cards,     render_text ─▶ EDIT control
-              charsets, tree)   Item, ...)                       fields)
+  │          (lines, params,   (Contact, Calendar,              (cards,     render_text ─▶ EDIT control
+  │           charsets, tree)   Item, ...)                       fields)
+  └─ .eml ─▶ mime (headers, MIME parts) ─▶ each calendar/contact part ─▶ contentline ...
 ```
+
+- **`mime`** reads e-mail messages: it is chosen by content, not by file
+  name (`LooksLikeMessage`: a header block with a usual field, and no
+  `BEGIN:` first). It decodes the headers that are shown (RFC 2047 encoded
+  words, RFC 2231 parameters, the `Date`), walks `multipart/*` and
+  forwarded `message/rfc822` parts, and transfer-decodes only the parts
+  that hold calendar or contact data (by media type or file name),
+  dropping exact duplicates. A part's `charset` becomes the legacy charset
+  for its undeclared 8-bit text; it is not converted up front, so a
+  vCard 2.1 `CHARSET=` inside still wins. Depth, part count and header
+  count are bounded.
 
 - **`contentline`** turns the shared line syntax of all three formats into a
   tree of components and properties: unfolding, parameters (with vCard 2.1's

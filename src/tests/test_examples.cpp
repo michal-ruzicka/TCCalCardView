@@ -24,7 +24,7 @@ std::map<std::string, std::string> LoadExamples()
     for (const auto& e : fs::recursive_directory_iterator(TCCV_EXAMPLES_DIR)) {
         if (!e.is_regular_file()) continue;
         const std::string ext = e.path().extension().string();
-        if (ext != ".ics" && ext != ".ifb" && ext != ".vcs" && ext != ".vcf") continue;
+        if (ext != ".ics" && ext != ".ifb" && ext != ".vcs" && ext != ".vcf" && ext != ".eml") continue;
         std::ifstream in(e.path(), std::ios::binary);
         files[fs::relative(e.path(), TCCV_EXAMPLES_DIR).generic_string()] =
             std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
@@ -175,4 +175,40 @@ TEST(ExamplesInIsoDates)
     CHECK_CONTAINS(card, "circa 1800");   // free text stays as written
     const std::string v3 = RenderText(Load("vcard/02-vcard-3.0.vcf"), env);
     CHECK_CONTAINS(v3, "Birthday:           Wed 1984-02-29");
+}
+
+TEST(ExampleEmails)
+{
+    const Document inv = Load("email/01-invitation.eml");
+    CHECK(inv.isMessage);
+    CHECK_EQ(inv.calendars.size(), size_t(1));        // sent twice, shown once
+    CHECK_EQ(inv.message.parts.size(), size_t(1));
+    std::string text = RenderText(inv, Env());
+    CHECK_CONTAINS(text, "Invitation: Quarterly planning \xE2\x80\x93 Project Lighthouse\n  E-mail message");
+    CHECK_CONTAINS(text, "Date:     Wed, 10 Feb 2027, 09:30:12\n");
+    CHECK_CONTAINS(text, "Contains: text/calendar  (method REQUEST, 4 KB)");
+    CHECK_CONTAINS(text, "*** Invitation: Alice Example");
+
+    text = RenderText(Load("email/02-reply.eml"), Env());
+    CHECK_CONTAINS(text, "From:     \"Sample, Bob\" <bob@example.com>");
+    CHECK_CONTAINS(text, "Bob Sample bob@example.com  accepted");
+
+    const Document fwd = Load("email/03-forwarded-cancellation.eml");
+    CHECK_EQ(fwd.calendars.size(), size_t(2));
+    CHECK_EQ(fwd.message.otherAttachments, size_t(1));
+    text = RenderText(fwd, Env());
+    CHECK_CONTAINS(text, "Fwd: Cancelled: Team lunch, n\xC3\xA1hradn\xC3\xAD term\xC3\xADn");
+    CHECK_CONTAINS(text, "porada-t\xC3\xBDmu.ics  (text/calendar, 413 bytes)");
+    CHECK_CONTAINS(text, "Porada t\xC3\xBDmu \xE2\x80\x93 n\xC3\xA1hradn\xC3\xAD term\xC3\xADn");
+    CHECK_CONTAINS(text, "1 other attachment, not shown");
+    CHECK_CONTAINS(text, "[Cancelled]");
+
+    const Document card = Load("email/04-contact-card.eml");
+    CHECK_EQ(card.contacts.size(), size_t(3));
+    CHECK(card.FirstPicture() != nullptr);
+    text = RenderText(card, Env());
+    CHECK_CONTAINS(text, "Date:     Fri, 12 Feb 2027, 22:40\n");
+    CHECK_CONTAINS(text, "Alice Example.vcf  (text/vcard, 5 KB)");
+    const std::string html = RenderHtml(card, Env(), RenderOptions{});
+    CHECK_CONTAINS(html, "<article class=\"card kind-message\" id=\"message\">");
 }

@@ -41,6 +41,7 @@ shot() {
 shot invitation        icalendar/01-meeting-invitation.ics 1440
 shot reply             icalendar/02-invitation-reply.ics   420
 shot recurrence        icalendar/08-recurring-series.ics   875
+shot email             email/02-reply.eml                  600
 shot tasks             icalendar/10-tasks.ics              594
 shot contact           vcard/02-vcard-3.0.vcf              1150
 shot address-book      vcard/04-address-book.vcf           620

@@ -49,7 +49,7 @@ struct Section {
 };
 
 struct Card {
-    enum class Kind { Event, Todo, Journal, FreeBusy, Contact };
+    enum class Kind { Event, Todo, Journal, FreeBusy, Contact, Message };
     Kind kind = Kind::Event;
     std::string anchor;          // id for in-page links
     std::string title;

@@ -39,6 +39,13 @@ management*), was dropped because "TCPimView" reads as "TCP" at a glance.
 | `.ifb` | iCalendar free/busy | Free/busy publishing |
 | `.vcs` | vCalendar 1.0 | Older phones, Outlook's "vCalendar format" |
 | `.vcf`, `.vcard` | vCard 2.1, 3.0 (RFC 2426) and 4.0 (RFC 6350, with RFC 6474 and RFC 9554) | Contact exports, e-mail attachments, phones |
+| `.eml` | E-mail messages (RFC 5322 / MIME) that carry any of the above | Invitations and contact cards saved from Thunderbird, Outlook and other mail programs |
+
+An `.eml` file is shown only when it carries calendar or contact data: as
+the `text/calendar` part of an invitation, as an `.ics`, `.vcs` or `.vcf`
+attachment, or inside a forwarded message. Its sender, recipients, date
+and subject appear above the cards. Any other e-mail is left to the next
+Lister plugin or Lister's own viewer, as before.
 
 What is shown:
 
@@ -82,6 +89,14 @@ single occurrence that was moved, linked from its date:
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/recurrence-dark.png">
   <img src="docs/recurrence.png" alt="Recurring events: a weekly stand-up with its exceptions, a moved occurrence, a lunch break every weekday" width="560">
+</picture>
+
+A reply saved from a mail program as `.eml`: the message's sender, date and
+subject, and the answer it carries:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/email-dark.png">
+  <img src="docs/email.png" alt="An e-mail with a reply: from Bob Sample to Alice Example, with the text/calendar part it contains, and below it the accepted invitation" width="560">
 </picture>
 
 A task with its due date, progress, assignee and reminder:
@@ -245,8 +260,10 @@ Microsoft component.
   `RRULE`/`EXRULE` lines are only described in words.
 - Attachments are listed, not opened; pictures behind URLs are not loaded
   (by design, see above).
-- `.msg`, `.eml` with an invitation inside, LDIF, jCard/jCal and other
-  formats are not read yet.
+- Of an e-mail, only the headers and the calendar and contact parts are
+  shown, not the text of the message. Outlook's `.msg` files and its
+  `winmail.dat` (TNEF) attachments, LDIF, jCard/jCal and other formats are
+  not read yet.
 - Find cannot tell Lister "not found" in the page view.
 
 ## For Developers

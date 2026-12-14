@@ -35,6 +35,7 @@ add_library(calcardcore STATIC
     core/vcard.cpp
     core/icalendar.cpp
     core/document.cpp
+    core/mime.cpp
     core/view.cpp
     core/render_html.cpp
     core/render_text.cpp
