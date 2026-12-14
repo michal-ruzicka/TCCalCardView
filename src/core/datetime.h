@@ -104,12 +104,13 @@ struct Environment {
 // zone database, viewer time = UTC is *not* assumed (toViewerLocal empty).
 Environment PortableEnvironment();
 
-// ISO 8601 dates and times, "Tue 2027-03-16" and "14:00:00", read the
-// same in every language; the weekday is English, like the rest of the
-// page. IsoDates() switches an Environment to them, and the view then adds
-// the UTC offset ("+01:00") wherever the instant is known.
+// ISO 8601 dates and times, "Tue 2027-03-16" and "14:00", read the same
+// in every language; the weekday is English, like the rest of the page.
+// Seconds are shown only when they are not zero: events are not planned
+// to the second, but time stamps (DTSTAMP, LAST-MODIFIED) keep theirs.
+// IsoDates() switches an Environment to them, and the view then adds the
+// UTC offset ("+01:00") wherever the instant is known.
 std::string IsoFormatDate(int y, int m, int d);
-std::string IsoFormatTime(int h, int m, int s);
 std::string IsoOffset(int64_t seconds);   // "+01:00", "-05:30"
 void IsoDates(Environment& env);
 

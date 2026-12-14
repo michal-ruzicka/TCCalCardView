@@ -302,7 +302,6 @@ TEST(IsoDateFormat)
 {
     CHECK_EQ(IsoFormatDate(2027, 3, 6), std::string("Sat 2027-03-06"));
     CHECK_EQ(IsoFormatDate(987, 12, 31), std::string("Mon 0987-12-31"));
-    CHECK_EQ(IsoFormatTime(9, 5, 0), std::string("09:05:00"));
     CHECK_EQ(IsoOffset(3600), std::string("+01:00"));
     CHECK_EQ(IsoOffset(0), std::string("+00:00"));
     CHECK_EQ(IsoOffset(-(5 * 3600 + 30 * 60)), std::string("-05:30"));
@@ -311,5 +310,6 @@ TEST(IsoDateFormat)
     IsoDates(env);
     CHECK(env.iso);
     CHECK_EQ(env.formatDate(2027, 1, 2), std::string("Sat 2027-01-02"));
+    CHECK_EQ(env.formatTime(9, 5, 0), std::string("09:05"));
     CHECK_EQ(env.formatTime(9, 5, 7), std::string("09:05:07"));
 }

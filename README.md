@@ -201,7 +201,7 @@ never overwrite it.
 [TCCalCardView]
 Renderer=webview        ; webview (page) or text
 Theme=tc                ; tc (follow Total Commander's dark mode), auto (Windows), light, dark
-DateTimeFormat=iso      ; iso ("Tue 2027-03-16 14:00:00 +01:00"), english ("Tue, 16 Mar 2027, 14:00") or system (Windows locale)
+DateTimeFormat=iso      ; iso ("Tue 2027-03-16 14:00 +01:00"), english ("Tue, 16 Mar 2027, 14:00") or system (Windows locale)
 LegacyCodePage=0        ; code page of undeclared 8-bit text; 0 = the system's
 MaxFileSizeMB=32        ; larger files are left to Lister
 ShowDetails=1           ; collapsible technical details

@@ -457,13 +457,6 @@ std::string IsoFormatDate(int y, int m, int d)
     return buf;
 }
 
-std::string IsoFormatTime(int h, int m, int s)
-{
-    char buf[16];
-    std::snprintf(buf, sizeof buf, "%02d:%02d:%02d", h, m, s);
-    return buf;
-}
-
 std::string IsoOffset(int64_t seconds)
 {
     const char sign = seconds < 0 ? '-' : '+';
@@ -476,7 +469,7 @@ std::string IsoOffset(int64_t seconds)
 void IsoDates(Environment& env)
 {
     env.formatDate = IsoFormatDate;
-    env.formatTime = IsoFormatTime;
+    env.formatTime = DefaultFormatTime;   // "14:00"; seconds only when not zero
     env.iso = true;
 }
 
