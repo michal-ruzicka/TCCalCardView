@@ -719,4 +719,262 @@ std::string VCal10RuleToRRule(std::string_view rule)
     return out;
 }
 
+// --- Recurrence expansion -----------------------------------------------------------
+
+namespace {
+
+struct Rule {
+    enum class Freq { None, Daily, Weekly, Monthly, Yearly } freq = Freq::None;
+    int interval = 1;
+    int count = 0;
+    bool hasUntil = false;
+    DateTime until;
+    int wkst = 1;                                   // Monday
+    std::vector<std::pair<int, int>> byDay;         // (ordinal, weekday 0 = Sunday)
+    std::vector<int> byMonth, byMonthDay, byYearDay, byWeekNo, byHour, byMinute, bySecond, bySetPos;
+};
+
+bool ParseRule(std::string_view text, Rule& r)
+{
+    auto ints = [](const std::string& v, std::vector<int>& out, int lo, int hi, bool noZero) {
+        for (const auto& x : SplitComma(v)) {
+            int n = 0;
+            if (!ParseInt(x, n) || n < lo || n > hi || (noZero && n == 0)) return false;
+            out.push_back(n);
+        }
+        return true;
+    };
+    for (const auto& p : SplitRule(text)) {
+        bool ok = true;
+        if (p.key == "FREQ") {
+            const std::string f = ToUpperAscii(p.value);
+            r.freq = f == "DAILY" ? Rule::Freq::Daily : f == "WEEKLY" ? Rule::Freq::Weekly
+                   : f == "MONTHLY" ? Rule::Freq::Monthly : f == "YEARLY" ? Rule::Freq::Yearly : Rule::Freq::None;
+            ok = r.freq != Rule::Freq::None;   // SECONDLY, MINUTELY, HOURLY: not expanded
+        } else if (p.key == "INTERVAL") ok = ParseInt(p.value, r.interval) && r.interval >= 1 && r.interval <= 10000;
+        else if (p.key == "COUNT") ok = ParseInt(p.value, r.count) && r.count >= 1;
+        else if (p.key == "UNTIL") { r.until = ParseDateTime(p.value); ok = r.hasUntil = r.until.IsValid(); }
+        else if (p.key == "WKST") ok = (r.wkst = WeekdayFromCode(p.value)) >= 0;
+        else if (p.key == "BYDAY") {
+            for (const auto& v : SplitComma(p.value)) {
+                int o = 0, w = 0;
+                if (!ParseByDay(v, o, w)) return false;
+                r.byDay.emplace_back(o, w);
+            }
+        }
+        else if (p.key == "BYMONTH") ok = ints(p.value, r.byMonth, 1, 12, true);
+        else if (p.key == "BYMONTHDAY") ok = ints(p.value, r.byMonthDay, -31, 31, true);
+        else if (p.key == "BYYEARDAY") ok = ints(p.value, r.byYearDay, -366, 366, true);
+        else if (p.key == "BYWEEKNO") ok = ints(p.value, r.byWeekNo, -53, 53, true);
+        else if (p.key == "BYHOUR") ok = ints(p.value, r.byHour, 0, 23, false);
+        else if (p.key == "BYMINUTE") ok = ints(p.value, r.byMinute, 0, 59, false);
+        else if (p.key == "BYSECOND") ok = ints(p.value, r.bySecond, 0, 60, false);
+        else if (p.key == "BYSETPOS") ok = ints(p.value, r.bySetPos, -366, 366, true);
+        else ok = p.key.rfind("X-", 0) == 0;     // an unknown part could change the meaning
+        if (!ok) return false;
+    }
+    return r.freq != Rule::Freq::None;
+}
+
+bool Has(const std::vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+
+// First day of week 1 of `year` (RFC 5545: the first week with at least
+// four days of the year, weeks starting on `wkst`).
+int64_t WeekOneStart(int year, int wkst)
+{
+    const int64_t jan1 = DaysFromCivil(year, 1, 1);
+    const int back = (Weekday(year, 1, 1) - wkst + 7) % 7;
+    return back <= 3 ? jan1 - back : jan1 + (7 - back);
+}
+
+// Whether `day` (in `year`) is in one of the weeks of BYWEEKNO.
+bool InWeeks(int64_t day, int year, const Rule& r)
+{
+    int64_t w1 = WeekOneStart(year, r.wkst), next = WeekOneStart(year + 1, r.wkst);
+    int y = year;
+    if (day < w1) { --y; next = w1; w1 = WeekOneStart(y, r.wkst); }
+    else if (day >= next) { ++y; w1 = next; next = WeekOneStart(y + 1, r.wkst); }
+    const int weeks = static_cast<int>((next - w1) / 7);
+    const int wk = static_cast<int>((day - w1) / 7) + 1;
+    return Has(r.byWeekNo, wk) || Has(r.byWeekNo, wk - weeks - 1);
+}
+
+// Whether a day of the current period matches every BYxxx day filter.
+// `ordinalInMonth` says where BYDAY ordinals count from (MONTHLY, or YEARLY
+// with BYMONTH) and `ordinalInYear` the yearly case; otherwise they are
+// ignored, as RFC 5545 says for WEEKLY and DAILY.
+bool DayMatches(int y, int m, int d, const Rule& r, bool ordinalInMonth, bool ordinalInYear)
+{
+    if (!r.byMonth.empty() && !Has(r.byMonth, m)) return false;
+    const int64_t day = DaysFromCivil(y, m, d);
+    if (!r.byWeekNo.empty() && !InWeeks(day, y, r)) return false;
+    if (!r.byYearDay.empty()) {
+        const int yd = static_cast<int>(day - DaysFromCivil(y, 1, 1)) + 1;
+        const int len = static_cast<int>(DaysFromCivil(y + 1, 1, 1) - DaysFromCivil(y, 1, 1));
+        if (!Has(r.byYearDay, yd) && !Has(r.byYearDay, yd - len - 1)) return false;
+    }
+    if (!r.byMonthDay.empty()) {
+        const int len = DaysInMonth(y, m);
+        if (!Has(r.byMonthDay, d) && !Has(r.byMonthDay, d - len - 1)) return false;
+    }
+    if (!r.byDay.empty()) {
+        const int wd = Weekday(y, m, d);
+        bool any = false;
+        for (const auto& [ord, w] : r.byDay) {
+            if (w != wd) continue;
+            if (ord == 0 || (!ordinalInMonth && !ordinalInYear)) { any = true; break; }
+            int nth, total;
+            if (ordinalInMonth) {
+                nth = (d - 1) / 7 + 1;
+                total = nth + (DaysInMonth(y, m) - d) / 7;
+            } else {
+                const int yd = static_cast<int>(day - DaysFromCivil(y, 1, 1));
+                const int len = static_cast<int>(DaysFromCivil(y + 1, 1, 1) - DaysFromCivil(y, 1, 1));
+                nth = yd / 7 + 1;
+                total = nth + (len - 1 - yd) / 7;
+            }
+            if (ord == nth || ord == nth - total - 1) { any = true; break; }
+        }
+        if (!any) return false;
+    }
+    return true;
+}
+
+}  // namespace
+
+Expansion ExpandRRule(std::string_view rrule, const CivilTime& start, bool dateOnly, size_t limit,
+                      const std::function<bool(const CivilTime&, const DateTime&)>& afterUntil,
+                      long* sharedBudget)
+{
+    Expansion out;
+    Rule r;
+    if (!ParseRule(rrule, r) || limit == 0) return out;
+    out.supported = true;
+    using F = Rule::Freq;
+
+    // Parts the rule leaves out come from DTSTART (RFC 5545, 3.3.10).
+    if (r.byWeekNo.empty() && r.byYearDay.empty() && r.byMonthDay.empty() && r.byDay.empty()) {
+        if (r.freq == F::Yearly) {
+            if (r.byMonth.empty()) r.byMonth.push_back(start.month);
+            r.byMonthDay.push_back(start.day);
+        } else if (r.freq == F::Monthly) {
+            r.byMonthDay.push_back(start.day);
+        } else if (r.freq == F::Weekly) {
+            r.byDay.emplace_back(0, Weekday(start.year, start.month, start.day));
+        }
+    }
+    std::vector<int> hours = r.byHour, minutes = r.byMinute, seconds = r.bySecond;
+    if (dateOnly) hours = {0}, minutes = {0}, seconds = {0};
+    if (hours.empty()) hours.push_back(start.hour);
+    if (minutes.empty()) minutes.push_back(start.minute);
+    if (seconds.empty()) seconds.push_back(start.second);
+    for (auto* v : {&hours, &minutes, &seconds}) {
+        std::sort(v->begin(), v->end());
+        v->erase(std::unique(v->begin(), v->end()), v->end());
+    }
+    if (hours.size() * minutes.size() * seconds.size() > 100) { out.supported = false; return out; }
+
+    auto pastUntil = [&](const CivilTime& t) {
+        if (!r.hasUntil) return false;
+        if (afterUntil) return afterUntil(t, r.until);
+        CivilTime u = r.until.t;
+        if (r.until.IsDate()) u.hour = 23, u.minute = 59, u.second = 59;
+        return ToEpoch(t) > ToEpoch(u);
+    };
+
+    // DTSTART is the first occurrence, whether or not it matches the rule.
+    out.times.push_back(start);
+    const int64_t startKey = ToEpoch(start);
+    size_t produced = 1;
+    const size_t countLimit = r.count > 0 ? static_cast<size_t>(r.count) : SIZE_MAX;
+    if (produced >= countLimit) { out.complete = true; return out; }
+
+    // Bounds: no year past 9999, and a budget of day checks, so that a rule
+    // that never matches (BYMONTH=2;BYMONTHDAY=30) cannot keep it busy.
+    const long allowed = sharedBudget ? std::min(50000L, std::max(0L, *sharedBudget)) : 50000L;
+    long budget = allowed;
+    struct Charge {
+        long* shared;
+        const long& left;
+        long allowed;
+        ~Charge() { if (shared) *shared -= allowed - std::max(0L, left); }
+    } charge{sharedBudget, budget, allowed};
+    const int64_t startDay = DaysFromCivil(start.year, start.month, start.day);
+    std::vector<CivilTime> candidates;
+    for (int64_t k = 0;; ++k) {
+        // The days of period k.
+        int64_t first = 0, last = 0;
+        bool inMonth = false, inYear = false;
+        switch (r.freq) {
+            case F::Daily: first = last = startDay + k * r.interval; break;
+            case F::Weekly: {
+                const int64_t wk = startDay - (Weekday(start.year, start.month, start.day) - r.wkst + 7) % 7;
+                first = wk + 7 * k * r.interval;
+                last = first + 6;
+                break;
+            }
+            case F::Monthly: {
+                const int64_t idx = static_cast<int64_t>(start.year) * 12 + (start.month - 1) + k * r.interval;
+                const int y = static_cast<int>(idx / 12), m = static_cast<int>(idx % 12) + 1;
+                if (y > 9999) { out.complete = false; return out; }
+                first = DaysFromCivil(y, m, 1);
+                last = first + DaysInMonth(y, m) - 1;
+                inMonth = true;
+                break;
+            }
+            case F::Yearly: {
+                const int64_t y = start.year + k * r.interval;
+                if (y > 9999) { out.complete = false; return out; }
+                first = DaysFromCivil(static_cast<int>(y), 1, 1);
+                last = DaysFromCivil(static_cast<int>(y) + 1, 1, 1) - 1;
+                inMonth = !r.byMonth.empty() && r.byWeekNo.empty();
+                inYear = r.byMonth.empty() && r.byWeekNo.empty();
+                break;
+            }
+            case F::None: return out;
+        }
+        if (first > DaysFromCivil(9999, 12, 31)) return out;
+
+        candidates.clear();
+        for (int64_t day = first; day <= last; ++day) {
+            if (--budget < 0) return out;          // incomplete
+            CivilTime c;
+            CivilFromDays(day, c.year, c.month, c.day);
+            if (!r.byMonth.empty() && !Has(r.byMonth, c.month)) {
+                day += DaysInMonth(c.year, c.month) - c.day;   // skip the rest of the month
+                continue;
+            }
+            if (!DayMatches(c.year, c.month, c.day, r, inMonth, inYear)) continue;
+            for (int h : hours)
+                for (int mi : minutes)
+                    for (int s : seconds) {
+                        c.hour = h, c.minute = mi, c.second = s;
+                        candidates.push_back(c);
+                    }
+        }
+        if (!r.bySetPos.empty() && !candidates.empty()) {
+            std::vector<CivilTime> picked;
+            const int n = static_cast<int>(candidates.size());
+            for (int pos : r.bySetPos) {
+                const int i = pos > 0 ? pos - 1 : n + pos;
+                if (i >= 0 && i < n) picked.push_back(candidates[static_cast<size_t>(i)]);
+            }
+            std::sort(picked.begin(), picked.end(),
+                      [](const CivilTime& a, const CivilTime& b) { return ToEpoch(a) < ToEpoch(b); });
+            picked.erase(std::unique(picked.begin(), picked.end(),
+                                     [](const CivilTime& a, const CivilTime& b) { return ToEpoch(a) == ToEpoch(b); }),
+                         picked.end());
+            candidates.swap(picked);
+        }
+        for (const auto& c : candidates) {
+            const int64_t key = ToEpoch(c);
+            if (key <= startKey) continue;
+            if (pastUntil(c)) { out.complete = true; return out; }
+            if (out.times.size() >= limit) return out;   // more to come
+            out.times.push_back(c);
+            if (++produced >= countLimit) { out.complete = true; return out; }
+        }
+    }
+}
+
 }  // namespace calcard

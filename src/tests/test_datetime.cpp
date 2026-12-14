@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Michal Růžička <ruzicka.mich@gmail.com>
 
+#include <cstdio>
+
 #include "check.h"
 #include "datetime.h"
 
@@ -191,4 +193,107 @@ TEST(VCalendar10Rules)
     CHECK_EQ(VCal10RuleToRRule("W1 MO$ #0"), std::string("FREQ=WEEKLY;BYDAY=MO"));
     CHECK_EQ(VCal10RuleToRRule("Q1"), std::string(""));
     CHECK_EQ(VCal10RuleToRRule("W1 XX"), std::string(""));
+}
+
+namespace {
+// "YYYY-MM-DD" (or "YYYY-MM-DD HH:MM") of each expanded occurrence.
+std::string Expand(const char* rule, const char* start, size_t limit = 50, bool* complete = nullptr)
+{
+    const DateTime s = ParseDateTime(start);
+    const Expansion e = ExpandRRule(rule, s.t, s.IsDate(), limit);
+    if (complete) *complete = e.complete;
+    if (!e.supported) return "unsupported";
+    std::string out;
+    char buf[32];
+    for (const auto& t : e.times) {
+        if (s.IsDate() || (t.hour == s.t.hour && t.minute == s.t.minute))
+            std::snprintf(buf, sizeof buf, "%04d-%02d-%02d", t.year, t.month, t.day);
+        else
+            std::snprintf(buf, sizeof buf, "%04d-%02d-%02d %02d:%02d", t.year, t.month, t.day, t.hour, t.minute);
+        out += (out.empty() ? "" : " ") + std::string(buf);
+    }
+    return out;
+}
+}  // namespace
+
+// The examples of RFC 5545, section 3.8.5.3.
+TEST(ExpandRfc5545Examples)
+{
+    bool complete = false;
+    CHECK_EQ(Expand("FREQ=DAILY;COUNT=10", "19970902T090000", 50, &complete),
+             std::string("1997-09-02 1997-09-03 1997-09-04 1997-09-05 1997-09-06 1997-09-07 1997-09-08 1997-09-09 1997-09-10 1997-09-11"));
+    CHECK(complete);
+    CHECK_EQ(Expand("FREQ=DAILY;INTERVAL=2", "19970902T090000", 5, &complete),
+             std::string("1997-09-02 1997-09-04 1997-09-06 1997-09-08 1997-09-10"));
+    CHECK(!complete);
+    CHECK_EQ(Expand("FREQ=WEEKLY;UNTIL=19971007T000000Z;WKST=SU;BYDAY=TU,TH", "19970902T090000", 50, &complete),
+             std::string("1997-09-02 1997-09-04 1997-09-09 1997-09-11 1997-09-16 1997-09-18 1997-09-23 1997-09-25 1997-09-30 1997-10-02"));
+    CHECK(complete);
+    CHECK_EQ(Expand("FREQ=MONTHLY;COUNT=10;BYDAY=1FR", "19970905T090000"),
+             std::string("1997-09-05 1997-10-03 1997-11-07 1997-12-05 1998-01-02 1998-02-06 1998-03-06 1998-04-03 1998-05-01 1998-06-05"));
+    CHECK_EQ(Expand("FREQ=MONTHLY;BYMONTHDAY=-3", "19970928T090000", 4),
+             std::string("1997-09-28 1997-10-29 1997-11-28 1997-12-29"));
+    CHECK_EQ(Expand("FREQ=MONTHLY;COUNT=6;BYDAY=-2MO", "19970922T090000"),
+             std::string("1997-09-22 1997-10-20 1997-11-17 1997-12-22 1998-01-19 1998-02-16"));
+    CHECK_EQ(Expand("FREQ=YEARLY;COUNT=10;BYMONTH=6,7", "19970610T090000"),
+             std::string("1997-06-10 1997-07-10 1998-06-10 1998-07-10 1999-06-10 1999-07-10 2000-06-10 2000-07-10 2001-06-10 2001-07-10"));
+    CHECK_EQ(Expand("FREQ=YEARLY;BYDAY=20MO", "19970519T090000", 3), std::string("1997-05-19 1998-05-18 1999-05-17"));
+    CHECK_EQ(Expand("FREQ=YEARLY;BYWEEKNO=20;BYDAY=MO", "19970512T090000", 3), std::string("1997-05-12 1998-05-11 1999-05-17"));
+    CHECK_EQ(Expand("FREQ=YEARLY;BYMONTH=3;BYDAY=TH", "19970313T090000", 4), std::string("1997-03-13 1997-03-20 1997-03-27 1998-03-05"));
+    CHECK_EQ(Expand("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", "19970930T090000", 7),
+             std::string("1997-09-30 1997-10-31 1997-11-28 1997-12-31 1998-01-30 1998-02-27 1998-03-31"));
+    CHECK_EQ(Expand("FREQ=MONTHLY;BYDAY=FR;BYMONTHDAY=13", "19970902T090000", 6),
+             std::string("1997-09-02 1998-02-13 1998-03-13 1998-11-13 1999-08-13 2000-10-13"));
+    CHECK_EQ(Expand("FREQ=MONTHLY;BYDAY=SA;BYMONTHDAY=7,8,9,10,11,12,13", "19970913T090000", 4),
+             std::string("1997-09-13 1997-10-11 1997-11-08 1997-12-13"));
+    CHECK_EQ(Expand("FREQ=YEARLY;INTERVAL=4;BYMONTH=11;BYDAY=TU;BYMONTHDAY=2,3,4,5,6,7,8", "19961105T090000", 3),
+             std::string("1996-11-05 2000-11-07 2004-11-02"));
+    CHECK_EQ(Expand("FREQ=MONTHLY;COUNT=3;BYDAY=TU,WE,TH;BYSETPOS=3", "19970904T090000"),
+             std::string("1997-09-04 1997-10-07 1997-11-06"));
+    // WKST changes which days fall into the same week.
+    CHECK_EQ(Expand("FREQ=WEEKLY;INTERVAL=2;COUNT=4;BYDAY=TU,SU;WKST=MO", "19970805T090000"),
+             std::string("1997-08-05 1997-08-10 1997-08-19 1997-08-24"));
+    CHECK_EQ(Expand("FREQ=WEEKLY;INTERVAL=2;COUNT=4;BYDAY=TU,SU;WKST=SU", "19970805T090000"),
+             std::string("1997-08-05 1997-08-17 1997-08-19 1997-08-31"));
+    // Invalid dates are skipped, not moved: the 31st only in long months.
+    CHECK_EQ(Expand("FREQ=MONTHLY;BYMONTHDAY=15,30;COUNT=5", "20070115T090000"),
+             std::string("2007-01-15 2007-01-30 2007-02-15 2007-03-15 2007-03-30"));
+}
+
+TEST(ExpandEdgeCases)
+{
+    // Several times a day.
+    CHECK_EQ(Expand("FREQ=DAILY;BYHOUR=9,13;COUNT=3", "20270104T090000"),
+             std::string("2027-01-04 2027-01-04 13:00 2027-01-05"));
+    // All-day events, and 29 February only in leap years.
+    CHECK_EQ(Expand("FREQ=YEARLY", "20240229", 3), std::string("2024-02-29 2028-02-29 2032-02-29"));
+    // UNTIL as a date includes that day.
+    CHECK_EQ(Expand("FREQ=DAILY;UNTIL=20270106", "20270104T090000"), std::string("2027-01-04 2027-01-05 2027-01-06"));
+    // DTSTART counts even when the rule would not produce it.
+    CHECK_EQ(Expand("FREQ=WEEKLY;BYDAY=FR;COUNT=2", "20270104T090000"), std::string("2027-01-04 2027-01-08"));
+    // A rule that never matches ends without hanging; sub-daily rules and
+    // malformed ones are not expanded.
+    bool complete = true;
+    CHECK_EQ(Expand("FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30", "20270101T090000", 50, &complete), std::string("2027-01-01"));
+    CHECK(!complete);
+    CHECK_EQ(Expand("FREQ=MONTHLY;BYMONTHDAY=31;BYMONTH=4", "20270101T090000", 50, &complete), std::string("2027-01-01"));
+    CHECK_EQ(Expand("FREQ=HOURLY;COUNT=3", "20270101T090000"), std::string("unsupported"));
+    CHECK_EQ(Expand("FREQ=DAILY;BYDAY=XX", "20270101T090000"), std::string("unsupported"));
+    CHECK_EQ(Expand("FREQ=DAILY;FOO=1", "20270101T090000"), std::string("unsupported"));
+    CHECK_EQ(Expand("FREQ=DAILY;BYHOUR=0,1,2,3,4,5,6,7,8,9,10;BYMINUTE=0,5,10,15,20,25,30,35,40,45", "20270101T090000"),
+             std::string("unsupported"));
+}
+
+TEST(ExpandSharedBudget)
+{
+    // A shared allowance runs out across calls; what is left is not exceeded.
+    const DateTime s = ParseDateTime("20270101T090000");
+    long budget = 60000;
+    const Expansion a = ExpandRRule("FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30", s.t, false, 30, nullptr, &budget);
+    CHECK(a.supported && !a.complete);
+    CHECK_EQ(budget, 10000L);
+    const Expansion b = ExpandRRule("FREQ=DAILY", s.t, false, 1000000, nullptr, &budget);
+    CHECK(!b.complete);
+    CHECK(b.times.size() <= 10001);
+    CHECK_EQ(budget, 0L);
 }

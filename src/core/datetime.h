@@ -118,6 +118,30 @@ std::string DescribeRRule(std::string_view rrule, const Environment& env);
 // to the RFC 5545 form; returns "" if it cannot.
 std::string VCal10RuleToRRule(std::string_view rule);
 
+// Expands an RFC 5545 RRULE (FREQ=DAILY, WEEKLY, MONTHLY or YEARLY with any
+// BYxxx parts, INTERVAL, COUNT, UNTIL, BYSETPOS, WKST) from `start`, a
+// wall-clock time in the event's own zone (or a date when dateOnly). The
+// result is in order and begins with `start`, which RFC 5545 counts as the
+// first occurrence. At most `limit` occurrences are produced, and the work
+// is bounded however the rule is written: `complete` is false when the
+// rule goes on (or the bound was reached) after the last one returned.
+//
+// `afterUntil(candidate, until)` decides whether a candidate lies after
+// UNTIL; the caller knows the zones. Without it, wall-clock times are
+// compared (a date UNTIL includes its whole day).
+//
+// Each call checks at most 50,000 days; `budget`, when given, is a
+// further allowance shared between calls (one document) and is reduced
+// by what this call used.
+struct Expansion {
+    bool supported = false;        // false: FREQ missing, sub-daily or malformed
+    bool complete = false;
+    std::vector<CivilTime> times;
+};
+Expansion ExpandRRule(std::string_view rrule, const CivilTime& start, bool dateOnly, size_t limit,
+                      const std::function<bool(const CivilTime&, const DateTime&)>& afterUntil = nullptr,
+                      long* budget = nullptr);
+
 const char* WeekdayName(int wd);         // 0 = Sunday
 const char* MonthName(int m);            // 1..12
 
