@@ -5,12 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [v1.0.0] – 2026-12-14
+
+First public release.
 
 ### Added
 
-- **First version.** Lister and Quick View show iCalendar (`.ics`, `.ifb`),
-  vCalendar 1.0 (`.vcs`) and vCard 2.1/3.0/4.0 (`.vcf`) files as a page:
+- **Lister and Quick View show iCalendar (`.ics`, `.ifb`),
+  vCalendar 1.0 (`.vcs`) and vCard 2.1/3.0/4.0 (`.vcf`) files as a page:**
   invitations and replies with times in your own time zone, attendees and
   their answers, recurrence in words and its first 30 dates (moved and
   cancelled occurrences linked to their own cards), reminders,
@@ -36,4 +38,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Examples** of every supported format and feature, all fictional, in
   `examples/`, also in the release ZIP and so in the plugin's folder.
 
-[Unreleased]: https://github.com/michal-ruzicka/TCCalCardView/commits/main
+[v1.0.0]: https://github.com/michal-ruzicka/TCCalCardView/releases/tag/v1.0.0
