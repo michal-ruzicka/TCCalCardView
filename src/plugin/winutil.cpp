@@ -163,8 +163,17 @@ Settings LoadSettings()
     s.showDetails = GetPrivateProfileIntW(L"TCCalCardView", L"ShowDetails", 1, ini.c_str()) != 0;
     s.userDataFolder = IniString(ini, L"UserDataFolder");
     if (!s.userDataFolder.empty()) {
-        wchar_t expanded[MAX_PATH * 2] = {};
-        if (ExpandEnvironmentStringsW(s.userDataFolder.c_str(), expanded, MAX_PATH * 2) > 0) s.userDataFolder = expanded;
+        // The result's length (with the terminator) is known only after a
+        // first call; a fixed buffer would leave a too-long path cut short.
+        const DWORD n = ExpandEnvironmentStringsW(s.userDataFolder.c_str(), nullptr, 0);
+        if (n > 0 && n <= 32768) {
+            std::wstring expanded(n, L'\0');
+            const DWORD got = ExpandEnvironmentStringsW(s.userDataFolder.c_str(), expanded.data(), n);
+            if (got > 0 && got <= n) {
+                expanded.resize(got - 1);
+                s.userDataFolder = expanded;
+            }
+        }
     }
     return s;
 }
