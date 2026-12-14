@@ -190,16 +190,20 @@ std::string ZoneLabel(const ResolvedTime& r)
     return r.zone.empty() ? std::string() : " " + r.zone;
 }
 
-// What follows a time shown in `frame` (the viewer's or the file's own):
-// in English style the zone name, for the file's frame only; in ISO style
-// the UTC offset whenever the instant is known, and the zone name too for
-// the file's frame ("+01:00 Europe/Prague"; "UTC" adds nothing to +00:00).
+// What follows a time shown in `frame` (the viewer's or the file's own).
+// Times in the viewer's own zone need nothing: that is the reader's time.
+// A time in the file's zone gets the zone name, and in ISO style also its
+// UTC offset when the instant is known ("+01:00 Europe/Prague"; "UTC"
+// adds nothing to "+00:00"). The file's frame is shown as a second line
+// only when it differs from the viewer's, or alone when the time cannot be
+// converted, so the offset appears exactly where the zone is not local.
 std::string ZoneSuffix(const Environment& env, const ResolvedTime& r, const CivilTime& shown, bool viewerFrame)
 {
-    if (!env.iso) return viewerFrame ? std::string() : ZoneLabel(r);
+    if (viewerFrame) return std::string();
+    if (!env.iso) return ZoneLabel(r);
     std::string s;
     if (r.hasUtc) s = " " + IsoOffset(ToEpoch(shown) - r.utc);
-    if (!viewerFrame && !(r.hasUtc && r.zone == "UTC")) s += ZoneLabel(r);
+    if (!(r.hasUtc && r.zone == "UTC")) s += ZoneLabel(r);
     return s;
 }
 

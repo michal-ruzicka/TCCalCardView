@@ -26,9 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Lister commands:** copy, select all, find, print, dark mode, thumbnails
   of contact photos.
 - **Settings** in `TCCalCardView.ini` (see `TCCalCardView.sample.ini`).
-- **ISO 8601 dates by default:** `Tue 2027-03-16 14:00 +01:00`, with the
-  UTC offset, reads the same in every language (only the weekday is a
-  word, in English like the rest of the page);
+- **ISO 8601 dates by default:** `Tue 2027-03-16 14:00` reads the same in
+  every language (only the weekday is a word, in English like the rest of
+  the page); a time in another zone than yours adds its UTC offset and
+  zone, `13:00 +00:00` or `08:00 -05:00 America/New_York`;
   `DateTimeFormat=english` or `system` switch to English or the Windows
   locale.
 - **Examples** of every supported format and feature, all fictional, in

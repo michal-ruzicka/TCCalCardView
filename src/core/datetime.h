@@ -93,8 +93,8 @@ struct Environment {
     std::function<std::string(int y, int m, int d)> formatDate;
     std::function<std::string(int h, int m, int s)> formatTime;
     // ISO 8601 style throughout: a space between date and time instead of
-    // ", ", UTC offsets, and dates without a year as "--03-16" (set by
-    // IsoDates()).
+    // ", ", UTC offsets on times outside the reader's zone, and dates
+    // without a year as "--03-16" (set by IsoDates()).
     bool iso = false;
     // Current time in UTC seconds (for "in 3 days" style hints); 0 = unknown.
     int64_t nowUtc = 0;
@@ -109,7 +109,8 @@ Environment PortableEnvironment();
 // Seconds are shown only when they are not zero: events are not planned
 // to the second, but time stamps (DTSTAMP, LAST-MODIFIED) keep theirs.
 // IsoDates() switches an Environment to them, and the view then adds the
-// UTC offset ("+01:00") wherever the instant is known.
+// UTC offset ("+01:00 Europe/Prague") to times shown in a zone other than
+// the reader's.
 std::string IsoFormatDate(int y, int m, int d);
 std::string IsoOffset(int64_t seconds);   // "+01:00", "-05:30"
 void IsoDates(Environment& env);

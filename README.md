@@ -66,9 +66,10 @@ What is shown:
   file), notes, and everything else under *Details*.
 - **E-mails:** the sender, recipients, date and subject of the message,
   and which of its parts the cards come from.
-- **Dates and times** in ISO 8601 by default, `Tue 2027-03-16 14:00 +01:00`,
-  which reads the same in every language; English or your Windows format
-  on request (see [Configuration](#configuration)).
+- **Dates and times** in ISO 8601 by default, `Tue 2027-03-16 14:00`,
+  which reads the same in every language; a time in another zone than
+  yours carries its UTC offset (`13:00 +00:00`). English or your Windows
+  format on request (see [Configuration](#configuration)).
 - Texts in any language: UTF-8, UTF-16 and the 8-bit code pages of old
   files and mails (`CHARSET=windows-1250`, quoted-printable, encoded
   e-mail headers, ...).
@@ -226,7 +227,7 @@ never overwrite it.
 [TCCalCardView]
 Renderer=webview        ; webview (page) or text
 Theme=tc                ; tc (follow Total Commander's dark mode), auto (Windows), light, dark
-DateTimeFormat=iso      ; iso ("Tue 2027-03-16 14:00 +01:00"), english ("Tue, 16 Mar 2027, 14:00") or system (Windows locale)
+DateTimeFormat=iso      ; iso ("Tue 2027-03-16 14:00"), english ("Tue, 16 Mar 2027, 14:00") or system (Windows locale)
 LegacyCodePage=0        ; code page of undeclared 8-bit text; 0 = the system's
 MaxFileSizeMB=32        ; larger files are left to Lister
 ShowDetails=1           ; collapsible technical details

@@ -9,7 +9,7 @@
 //             [--utc-offset +HHMM] [--now YYYY-MM-DD] [--date-format english|iso] FILE
 //
 // Dates are English ("Tue, 16 Mar 2027, 14:00") unless --date-format iso
-// asks for the plugin's default ("Tue 2027-03-16 14:00 +01:00").
+// asks for the plugin's default ("Tue 2027-03-16 14:00").
 //
 // Without --utc-offset the viewer's time zone is the process's own (TZ),
 // and zones a file does not define are looked up in the system zoneinfo

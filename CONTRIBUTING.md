@@ -421,9 +421,9 @@ file bytes ─▶ contentline ─▶ vcard / icalendar ─▶ Document ─▶ vi
   through ICU in `System32\icu.dll` (Windows 10 1903 and later). Tests use
   fixed values. Date style is a choice of `formatDate` / `formatTime` plus
   `Environment::iso` (set by `IsoDates`), which also changes the joint
-  between date and time, adds the UTC offset wherever the instant is known
-  (`ZoneSuffix` in `view.cpp`) and the form of dates without a year
-  (`--03-16`);
+  between date and time, adds the UTC offset to times shown in a zone
+  other than the reader's (`ZoneSuffix` in `view.cpp`) and the form of
+  dates without a year (`--03-16`);
   the tests and `calcardrender` default to English, the plugin to ISO.
 - **`view`** decides what is shown and in which order; the two renderers
   only lay it out, so the page and the text view never disagree.
