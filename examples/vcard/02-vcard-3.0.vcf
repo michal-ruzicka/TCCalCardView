@@ -1,0 +1,105 @@
+BEGIN:VCARD
+VERSION:3.0
+PRODID:-//Example Inc.//Example Contacts 14.0//EN
+N:Example;Alice;Marie;Dr.;PhD
+FN:Dr. Alice Marie Example PhD
+NICKNAME:Ali,The Planner
+X-PHONETIC-FIRST-NAME:AL-iss
+X-PHONETIC-LAST-NAME:eg-ZAM-pul
+SORT-STRING:Example
+ORG:Example Corp.;Product Management;Lighthouse team
+TITLE:Senior Product Manager
+ROLE:Project lead
+item1.EMAIL;type=INTERNET;type=pref:alice@example.com
+item1.X-ABLabel:_$!<Other>!$_
+EMAIL;type=INTERNET;type=WORK:alice.example@corp.example.com
+EMAIL;type=INTERNET;type=HOME:alice.home@example.net
+TEL;type=CELL;type=VOICE;type=pref:+1 202 555 0101
+TEL;type=WORK;type=VOICE:+1 202 555 0102
+TEL;type=IPHONE;type=CELL;type=VOICE:+1 202 555 0103
+TEL;type=HOME;type=FAX:+1 202 555 0104
+item2.TEL:+1 202 555 0105
+item2.X-ABLabel:Holiday cottage
+item3.ADR;type=WORK;type=pref:;Suite 400;1 Example Plaza;Exampleville;EX;12
+ 345;United States
+item3.X-ABADR:us
+ADR;type=HOME:;;22 Placeholder Road\nFlat 3;Sampleton;;SA1 2MP;United Kingd
+ om
+LABEL;type=HOME:22 Placeholder Road\nFlat 3\nSampleton SA1 2MP\nUnited King
+ dom
+item4.URL;type=pref:https://alice.example.com
+item4.X-ABLabel:_$!<HomePage>!$_
+URL;type=WORK:https://corp.example.com/people/alice
+IMPP;X-SERVICE-TYPE=Jabber;type=HOME;type=pref:xmpp:alice@chat.example.com
+IMPP;X-SERVICE-TYPE=Skype:skype:alice.example
+X-AIM;type=HOME:aliceexample
+X-SOCIALPROFILE;type=twitter;x-user=alice_example:https://social.example.co
+ m/alice_example
+X-SOCIALPROFILE;type=linkedin:https://network.example.org/in/alice-example
+BDAY;value=date:1984-02-29
+item5.X-ABDATE;type=pref:2010-06-12
+item5.X-ABLabel:_$!<Anniversary>!$_
+item6.X-ABDATE:2019-09-01
+item6.X-ABLabel:Joined the company
+item7.X-ABRELATEDNAMES;type=pref:Bob Sample
+item7.X-ABLabel:_$!<Spouse>!$_
+item8.X-ABRELATEDNAMES:Carol Placeholder
+item8.X-ABLabel:_$!<Assistant>!$_
+CATEGORIES:Colleagues,Lighthouse,VIP
+NOTE:Met at the Example Conference 2026.\nPrefers calls in the morning\, ne
+ ver on Fridays.\nSee https://corp.example.com/people/alice for her calenda
+ r.
+CLASS:PUBLIC
+UID:7c4b2e9a-1f3d-4a6b-8e0c-5d9f2a1b3c4d
+REV:2027-01-15T10:20:30Z
+KEY;ENCODING=b;TYPE=PGP:LS0tLS1CRUdJTiBQR1AgUFVCTElDIEtFWSBCTE9DSy0tLS0tCk5
+ vdCBhIHJlYWwga2V5LCBqdXN0IGV4YW1wbGUgYnl0ZXMuCi0tLS0tRU5EIFBHUCBQVUJMSUMgS
+ 0VZIEJMT0NLLS0tLS0K
+X-ABUID:7C4B2E9A-1F3D-4A6B-8E0C-5D9F2A1B3C4D:ABPerson
+PHOTO;ENCODING=b;TYPE=JPEG:/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEABALDA4MChAODQ4S
+ ERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2MBER
+ ISGBUYLxoaL2NCOEJjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2Nj
+ Y2NjY2NjY//AABEIADAAMAMBEQACEQEDEQH/xAGiAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBw
+ gJCgsQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNi
+ coIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4
+ SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk
+ 5ebn6Onq8fLz9PX29/j5+gEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoLEQACAQIEBAMEBw
+ UEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYn
+ KCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlp
+ eYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4
+ +fr/2gAMAwEAAhEDEQA/AKWa988wM0AGaADNABmgAzQA3NIY6NGllSNBl3IVR6k1Lkoq7BK7sj
+ s7PRrK1iCtCkz4+Z5Fzk/Q9K8Wpiqk3e9j0YUYRW1wvNGsrqIqsKQvj5XjXGD9B1op4qpB3vcJ
+ 0YSW1jjJEaKV43GHQlWHoRXtKSkro85qzsxuaoBuakC3pMyQanbySqpQOAdxwBnjP4dfwrKvFy
+ ptI0ptKabO9rwT0goA4LVpkn1O4kiVQhcgbTkHHGfx6/jXvUIuNNJnm1GnNtFTNamYzNIYZoA6
+ fRbnV47RVFkbiAD5C7hGxxjBPUfh+PFebiIUHL4rP7zrpSqJbXQa1c6vJaMpsjbwEfOUcO2Oc5
+ I6D8Px5ow8KCl8V39wVZVGtrI5jNekcgZoAbmkM63w7o0aW8d5cxhpmIeLJyFXHBx69/y6GvMx
+ WIbbhF6dTso0klzM6CuE6AoA5/xFo0b28l5bRhZlJeXBwGXHJx69/wA+pruwuIaahJ6dDnrUk1
+ zI5LNemcZJZxLcXsELkhZJFQkdcE4rOcuWLaKirtI9Jrwj0goAKACgDza8iW3vZ4UJKxyMgJ64
+ BxXuwlzRTZ5slZtH/9k=
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:;;;;
+FN:Example Corp.
+ORG:Example Corp.;
+X-ABShowAs:COMPANY
+TEL;type=WORK;type=MAIN:+1 202 555 0100
+EMAIL;type=INTERNET;type=WORK:info@corp.example.com
+ADR;type=WORK:;;1 Example Plaza;Exampleville;EX;12345;United States
+URL:https://corp.example.com
+LOGO;ENCODING=b;TYPE=PNG:iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAIAAAADnC86AAABFE
+ lEQVR42sXNWU5CURBF0T04RAQBEQR0BPa9Yocd9gN0Hg7ARJPywwjv3qp6JpWs33M2b2uE4HU1
+ Bi/DGDwPY/A0iMHjIAYP/RhM+jGYrDh9frx/c8+573lIVfgeuOuZ/a4Kxwm3XZvpqrD+cNM1KK
+ oK0xXXy1rpqtC/MV5W0VSF8pBxJ09f/WkrPrnqZFirInvL5VKKryrSz1y0C5WpisQ55+3ZyldF
+ 0T9nrdn+K1z0z6hVqHw1cc6omVKqmnzmtJnhq2ZvOVnMs1Y1nxw3VPRV5SFHDS1NVf/GYd0gXT
+ VdcVC3Kapaf9hfMJuuOk484T9t3wN7NSepuufs1mKwMx+D7WoMtqox2JyLERfeqMRgvRLjCwIj
+ SexgtRH9AAAAAElFTkSuQmCC
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Lighthouse team
+N:Lighthouse team;;;;
+X-ADDRESSBOOKSERVER-KIND:group
+X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:7c4b2e9a-1f3d-4a6b-8e0c-5d9f2a1b3c4d
+X-ADDRESSBOOKSERVER-MEMBER:urn:uuid:0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0
+END:VCARD

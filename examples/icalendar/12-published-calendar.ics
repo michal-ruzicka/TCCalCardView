@@ -1,0 +1,38 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Sports League//Fixtures 2027//EN
+METHOD:PUBLISH
+NAME:Example Sports League - fixtures 2027
+DESCRIPTION:All matches of the fictional Example Sports League. Subscribe
+  to get updates automatically.
+X-WR-CALNAME:Example Sports League
+COLOR:darkgreen
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+SOURCE;VALUE=URI:https://league.example.org/fixtures-2027.ics
+X-PUBLISHED-TTL:P1D
+BEGIN:VEVENT
+UID:match-1@league.example.org
+DTSTAMP:20270101T000000Z
+SUMMARY:Exampleton Eagles vs. Sampleville Sharks
+DTSTART:20270403T140000Z
+DTEND:20270403T160000Z
+LOCATION:Exampleton Arena
+GEO:49.5;15.5
+COLOR:crimson
+IMAGE;VALUE=URI;DISPLAY=BADGE;FMTTYPE=image/png:https://league.example.org
+ /img/eagles.png
+CONFERENCE;VALUE=URI;FEATURE=VIDEO;LABEL=Live stream:https://stream.exampl
+ e.org/match-1
+CATEGORIES:Match,Home
+END:VEVENT
+BEGIN:VEVENT
+UID:match-2@league.example.org
+DTSTAMP:20270101T000000Z
+SUMMARY:Placeholder Pumas vs. Exampleton Eagles
+DTSTART:20270410T170000Z
+DTEND:20270410T190000Z
+LOCATION:Placeholder Park
+COLOR:#1f5fc8
+CATEGORIES:Match,Away
+END:VEVENT
+END:VCALENDAR

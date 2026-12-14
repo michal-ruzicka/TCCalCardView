@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Corp.//Example Calendar 4.2//EN
+BEGIN:VEVENT
+UID:i18n@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY;LANGUAGE=cs:Porada v Horním Příkladově – �
+ �luťoučký kůň úpěl ďábelské ódy 🐴
+DTSTART;TZID=Europe/Prague:20270915T100000
+DTEND;TZID=Europe/Prague:20270915T113000
+LOCATION;LANGUAGE=cs;ALTREP="https://maps.example.com/?q=ukazkova-12":Ukáz
+ ková 12\, 123 45 Horní Příkladov
+DESCRIPTION;LANGUAGE=cs:Dobrý den\,\n\nprogram porady:\n• přivítání\
+ n• rozpočet na rok 2028\n• různé\n\nZápis pošle Žofie.
+COMMENT;LANGUAGE=ja:会議室は三階です。
+COMMENT;LANGUAGE=he:חדר הישיבות בקומה השלישית.
+COMMENT;LANGUAGE=el:Η αίθουσα είναι στον τρίτο όρο
+ φο.
+COMMENT:Escapes: comma \, semicolon \; backslash \\ and a line\nbreak; a ca
+ pital \N works too.
+ORGANIZER;CN="Příkladová, Žofie":mailto:zofie@example.net
+ATTENDEE;CN=Ondřej Ukázka;PARTSTAT=ACCEPTED:mailto:ondrej@example.net
+ATTENDEE;CN="Kateřina ^'Katka^' Vzorová";PARTSTAT=NEEDS-ACTION:mailto:kat
+ erina@example.net
+CATEGORIES:Porada,Účetnictví,ミーティング
+END:VEVENT
+END:VCALENDAR

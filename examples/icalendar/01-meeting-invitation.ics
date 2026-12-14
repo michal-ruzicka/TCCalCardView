@@ -1,0 +1,105 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Corp.//Example Calendar 4.2//EN
+CALSCALE:GREGORIAN
+METHOD:REQUEST
+BEGIN:VTIMEZONE
+TZID:Europe/Prague
+LAST-MODIFIED:20260101T000000Z
+BEGIN:DAYLIGHT
+TZNAME:CEST
+TZOFFSETFROM:+0100
+TZOFFSETTO:+0200
+DTSTART:19810329T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZNAME:CET
+TZOFFSETFROM:+0200
+TZOFFSETTO:+0100
+DTSTART:19961027T030000
+RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:3f1c2b7e-0d55-4a5e-9c41-7d1e2f9a6b01@calendar.example.com
+DTSTAMP:20270210T083000Z
+CREATED:20270209T151200Z
+LAST-MODIFIED:20270210T082955Z
+SEQUENCE:0
+SUMMARY:Quarterly planning: Project Lighthouse
+DTSTART;TZID=Europe/Prague:20270316T140000
+DTEND;TZID=Europe/Prague:20270316T153000
+LOCATION:Meeting room "Aurora"\, 3rd floor\, Example Tower\, Sample Street 
+ 1
+ 2\, Exampleton
+GEO:49.501234;15.498765
+STATUS:CONFIRMED
+CLASS:PUBLIC
+TRANSP:OPAQUE
+PRIORITY:1
+CATEGORIES:Planning,Project Lighthouse
+RESOURCES:Projector,Whiteboard
+URL:https://intranet.example.com/projects/lighthouse/q2-planning
+COLOR:teal
+CONFERENCE;VALUE=URI;FEATURE=AUDIO,VIDEO,SCREEN;LABEL=Join the video call:
+ https://meet.example.com/lighthouse-q2
+CONFERENCE;VALUE=URI;FEATURE=PHONE;LABEL=Dial in (PIN 4321):tel:+1-202-555-
+ 0147
+DESCRIPTION:Hello all\,\n\nlet us plan the next quarter of Project Lightho
+ use. Please read the draft roadmap before the meeting:\nhttps://docs.exam
+ ple.com/lighthouse/roadmap-draft\n\nAgenda:\n  1. Results of Q1 (Alice)\n
+   2. Budget\; priorities for Q2 (Bob)\n  3. Open questions\n\nBackslash
+ es are escaped too: C:\\Projects\\Lighthouse\n\nSee you there!\nAlice
+ORGANIZER;CN=Alice Example;SENT-BY="mailto:assistant@example.com":mailto:a
+ lice@example.com
+ATTENDEE;CN=Alice Example;ROLE=CHAIR;PARTSTAT=ACCEPTED;CUTYPE=INDIVIDUAL:ma
+ i
+ lto:alice@example.com
+ATTENDEE;CN=Bob Sample;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;CUTYPE=INDIVI
+ DUAL:mailto:bob@example.com
+ATTENDEE;CN=Carol Placeholder;ROLE=REQ-PARTICIPANT;PARTSTAT=TENTATIVE:mailt
+ o:carol@example.org
+ATTENDEE;CN=Dave Fictional;ROLE=REQ-PARTICIPANT;PARTSTAT=DECLINED;X-RESPONS
+ E-COMMENT="On holiday that week, sorry.":mailto:dave@example.net
+ATTENDEE;CN=Erin Dummy;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE
+ :
+ mailto:erin@example.com
+ATTENDEE;CN=Frank Testcase;ROLE=REQ-PARTICIPANT;PARTSTAT=DELEGATED;DELEGATE
+ D-TO="mailto:grace@example.com":mailto:frank@example.com
+ATTENDEE;CN=Grace Mock;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;DELEGATED-FRO
+ M="mailto:frank@example.com":mailto:grace@example.com
+ATTENDEE;CN=Heidi Sample;ROLE=OPT-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TR
+ UE:mailto:heidi@example.org
+ATTENDEE;CN=Product team;CUTYPE=GROUP;ROLE=NON-PARTICIPANT;PARTSTAT=NEEDS-A
+ CTION:mailto:product-team@example.com
+ATTENDEE;CN=Room Aurora;CUTYPE=ROOM;ROLE=NON-PARTICIPANT;PARTSTAT=ACCEPTED:
+ mailto:room-aurora@example.com
+ATTENDEE;CN=Projector 7;CUTYPE=RESOURCE;ROLE=NON-PARTICIPANT;PARTSTAT=ACCEP
+ TED:mailto:projector-7@example.com
+ATTACH;FMTTYPE=application/pdf;FILENAME=roadmap-draft.pdf:https://docs.exa
+ mple.com/lighthouse/roadmap-draft.pdf
+ATTACH;FMTTYPE=text/plain;ENCODING=BASE64;VALUE=BINARY;X-FILENAME=agenda.tx
+ t:MS4gUmVzdWx0cyBvZiBRMQoyLiBCdWRnZXQ7IHByaW9yaXRpZXMgZm9yIFEyCjMuIE9wZW4
+ gcXVlc3Rpb25zCg==
+COMMENT:Coffee and snacks will be provided.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Quarterly planning starts in 15 minutes
+TRIGGER:-PT15M
+END:VALARM
+BEGIN:VALARM
+ACTION:AUDIO
+TRIGGER;RELATED=START:-P1D
+REPEAT:2
+DURATION:PT10M
+END:VALARM
+BEGIN:VALARM
+ACTION:EMAIL
+SUMMARY:Reminder: Quarterly planning
+DESCRIPTION:Do not forget to read the roadmap draft.
+TRIGGER;VALUE=DATE-TIME:20270315T080000Z
+ATTENDEE:mailto:alice@example.com
+END:VALARM
+END:VEVENT
+END:VCALENDAR

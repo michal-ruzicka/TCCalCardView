@@ -1,0 +1,94 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Abbott;Amelia;;;
+FN:Amelia Abbott
+TEL;TYPE=cell:+44 20 7946 0001
+EMAIL:amelia@example.com
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:Bancroft;Benjamin;;;
+FN:Benjamin Bancroft
+TEL;TYPE=cell:+44 20 7946 0002
+EMAIL:ben@example.org
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Castellano;Chiara;;;
+FN:Chiara Castellano
+TEL;TYPE=cell:+1 202 555 0120
+EMAIL:chiara@example.net
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:Dvořák;Daniel;;;
+FN:Daniel Dvořák
+TEL;TYPE=cell:+44 7700 900001
+EMAIL:daniel@example.net
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:2.1
+N:Eriksen;Elin;;;
+TEL;CELL:+44 7700 900002
+EMAIL;INTERNET:elin@example.com
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Fujimoto;Haruka;;;
+FN:Haruka Fujimoto
+TEL;TYPE=cell:+1 202 555 0121
+EMAIL:haruka@example.org
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:García;Gabriel;;;
+FN:Gabriel García
+TEL;TYPE=cell:+1 202 555 0122
+EMAIL:gabriel@example.org
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Horvat;Hana;;;
+FN:Hana Horvat
+TEL;TYPE=cell:+44 20 7946 0003
+EMAIL:hana@example.org
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:Ivanova;Irina;;;
+FN:Irina Ivanova
+TEL;TYPE=cell:+44 20 7946 0004
+EMAIL:irina@example.net
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Jensen;Jonas;;;
+FN:Jonas Jensen
+TEL;TYPE=cell:+1 202 555 0123
+EMAIL:jonas@example.com
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:Kowalski;Karolina;;;
+FN:Karolina Kowalski
+TEL;TYPE=cell:+44 7700 900003
+EMAIL:karolina@example.org
+CATEGORIES:Address book example
+END:VCARD
+BEGIN:VCARD
+VERSION:2.1
+N:Lindqvist;Lars;;;
+TEL;CELL:+44 7700 900004
+EMAIL;INTERNET:lars@example.com
+CATEGORIES:Address book example
+END:VCARD

@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Corp.//Example Calendar 4.2//EN
+METHOD:DECLINECOUNTER
+BEGIN:VEVENT
+UID:3f1c2b7e-0d55-4a5e-9c41-7d1e2f9a6b01@calendar.example.com
+DTSTAMP:20270212T140000Z
+SEQUENCE:0
+SUMMARY:Quarterly planning: Project Lighthouse
+ORGANIZER;CN=Alice Example:mailto:alice@example.com
+ATTENDEE;CN=Carol Placeholder:mailto:carol@example.org
+COMMENT:Sorry\, Wednesday does not work for the rest of the team.
+END:VEVENT
+END:VCALENDAR

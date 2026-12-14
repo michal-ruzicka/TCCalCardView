@@ -54,6 +54,9 @@ enable_testing()
 file(GLOB TCCV_TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
 add_executable(calcardtests ${TCCV_TEST_SOURCES})
 target_link_libraries(calcardtests PRIVATE calcardcore)
+# The examples are test input too: every one must parse without warnings.
+get_filename_component(TCCV_EXAMPLES_DIR "${CMAKE_SOURCE_DIR}/../examples" ABSOLUTE)
+target_compile_definitions(calcardtests PRIVATE TCCV_EXAMPLES_DIR="${TCCV_EXAMPLES_DIR}")
 add_test(NAME calcardtests COMMAND calcardtests)
 
 add_executable(calcardrender tools/calcardrender.cpp)

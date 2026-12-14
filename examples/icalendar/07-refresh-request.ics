@@ -1,0 +1,12 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Corp.//Example Calendar 4.2//EN
+METHOD:REFRESH
+BEGIN:VEVENT
+UID:3f1c2b7e-0d55-4a5e-9c41-7d1e2f9a6b01@calendar.example.com
+DTSTAMP:20270214T073000Z
+ORGANIZER:mailto:alice@example.com
+ATTENDEE;CN=Heidi Sample:mailto:heidi@example.org
+COMMENT:I deleted the invitation by mistake - could you send it again?
+END:VEVENT
+END:VCALENDAR

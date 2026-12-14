@@ -1,0 +1,96 @@
+BEGIN:VCARD
+VERSION:4.0
+PRODID:-//Example Org//Example Address Book 2.0//EN
+KIND:individual
+UID:urn:uuid:0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0
+FN;ALTID=1;LANGUAGE=en:Bob Sample
+FN;ALTID=1;LANGUAGE=cs:Bob Vzorek
+N;SORT-AS="Sample,Bob":Sample;Bob;Robert;Mr.;Jr.
+NICKNAME;TYPE=work:Bobby
+PHOTO:data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAIAAADYYG7QAAA
+ BYUlEQVR42s2UWVaDQBBF3yZkjFuQJCRkdiVR4zxGjbNuvuWfBqqq05yqc7/fvR/QOPw7VgV6v
+ ytVoPezUoXCoO+lKtD7WqpCX1D6uVAF0o+FKpyCTM25Bb3PBRjCyZbhqUbchPRtzsIwj7uPdDd
+ jwQ5i7iPZzegY0bEUSF5ndIRBHAWSlykdYRBHAd813CYkz1MiTkFkC5LthIhTENmCeDuhI6thK
+ RA/TegIgziKMqigIw1iKBA/FizYNcx9xA8FF0YNf7wMGgug1UiWEd+PZbTUSGcR3Y1dqKY4DpZ
+ BI1Uguh2pAtHNSEbzNySeLYNyLvTfXjCO6DqnI3upWQr4ruE2IbzKWzF7OooL4eWwGbPXa9UpD
+ LoYNmA8XLMR4fmgDuPtGqT6goLNwIrxfHVeBGd9K96DarwKg077VUwnZ1WXQVmVroIsagQnWZW
+ OgmxqBOusSkdBNjUO1kdVugmyqv8B/bmQamnMoIoAAAAASUVORK5CYII=
+BDAY:--0412
+ANNIVERSARY:20090808T1430-0500
+BIRTHPLACE:Exampleton General Hospital
+GENDER:M
+PRONOUNS:he/him
+LANG;TYPE=work;PREF=1:en
+LANG;TYPE=work;PREF=2:cs
+LANG;TYPE=home:de
+ORG;SORT-AS="Example Org":Example Org;Finance
+TITLE:Budget analyst
+ROLE:Treasurer of the sports club
+TEL;VALUE=uri;PREF=1;TYPE="voice,home":tel:+1-202-555-0110;ext=102
+TEL;VALUE=uri;TYPE="cell,video,text":tel:+1-202-555-0111
+TEL;VALUE=uri;TYPE=textphone:tel:+1-202-555-0112
+EMAIL;TYPE=work;PREF=1:bob@example.com
+EMAIL;TYPE=home:bob.sample@example.net
+IMPP;PREF=1:xmpp:bob@chat.example.com
+IMPP:sip:bob@voip.example.com
+ADR;TYPE=home;PREF=1;LABEL="22 Placeholder Road\nFlat 3\nSampleton SA1 2MP\
+ nUnited Kingdom";GEO="geo:51.5,-0.12":;Flat 3;22 Placeholder Road;Sampleto
+ n;;SA1 2MP;United Kingdom
+ADR;TYPE=work:;;1 Example Plaza,Building C;Exampleville;EX;12345;United Sta
+ tes
+TZ;VALUE=text:Europe/London
+GEO:geo:51.5,-0.12
+URL;TYPE=home:https://bob.example.net
+SOCIALPROFILE;SERVICE-TYPE=Mastodon:https://social.example.org/@bob
+RELATED;TYPE=spouse;VALUE=uri:urn:uuid:7c4b2e9a-1f3d-4a6b-8e0c-5d9f2a1b3c4d
+RELATED;TYPE=child;VALUE=text:Daisy Sample
+RELATED;TYPE=co-worker;VALUE=uri:mailto:carol@example.org
+CATEGORIES:Finance,Sports club
+NOTE;LANGUAGE=en:Treasurer since 2024.\nAsk him about the club budget.
+CALURI;PREF=1:https://calendar.example.com/bob/calendar.ics
+FBURL:https://calendar.example.com/bob/freebusy.ifb
+CALADRURI:mailto:bob@example.com
+KEY:https://keys.example.com/bob.asc
+SOURCE:https://contacts.example.com/bob.vcf
+CLIENTPIDMAP:1;urn:uuid:3df403f4-5924-4bb7-b077-3c711d9eb34b
+REV:20270115T102030Z
+X-EXAMPLE-SHOE-SIZE:44
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+KIND:group
+FN:Example Sports Club - board
+MEMBER:urn:uuid:0b1c2d3e-4f50-6172-8394-a5b6c7d8e9f0
+MEMBER:mailto:ivan@example.net
+MEMBER:mailto:judy@example.com
+EMAIL:board@club.example.org
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+KIND:org
+FN:Example Sports Club
+ORG:Example Sports Club
+LOGO:data:image/gif;base64,R0lGODlhEAAQAPEAALMmHv///wAAAAAAACwAAAAAEAAQAAAC
+ kQQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgQIEGHChAEBAgQIMGHChAkBAgSIMGFAhAkDAg
+ SIMCFAgAkDAgSIMCBAgAgDAgSIMCBAgAgDAgSIMCFAgAkDAgSIMGFAhAkDAgQIMGHChAkBAgQI
+ EGHChAEBAgQIECBAgAABAgQIECBAgAABAgQIECBAgAABAgUAOw==
+URL:https://club.example.org
+ADR;TYPE=work:;;Stadium Road 5;Exampleton;;EX9 9ZZ;United Kingdom
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+KIND:location
+FN:Exampleton Arena
+GEO:geo:49.5,15.5
+ADR:;;Arena Square 1;Exampleton;;;
+NOTE:Gate B is the closest to the parking lot.
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+FN:Theodora Historical
+N:Historical;Theodora;;;
+BDAY;VALUE=text:circa 1800
+DEATHDATE:1871
+DEATHPLACE:Old Exampleton
+NOTE:A fictional person from the past\, to show RFC 6474 properties.
+END:VCARD

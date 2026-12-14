@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Corp.//Example Journal 1.0//EN
+BEGIN:VJOURNAL
+UID:journal-1@journal.example.com
+DTSTAMP:20270316T170000Z
+DTSTART;VALUE=DATE:20270316
+SUMMARY:Minutes: Quarterly planning
+STATUS:FINAL
+CLASS:CONFIDENTIAL
+CATEGORIES:Minutes,Project Lighthouse
+DESCRIPTION:Decisions:\n- The roadmap draft was approved with two changes
+ .\n- Budget for Q2 stays as planned.
+DESCRIPTION:Action items:\n- Bob updates the budget sheet by Friday.\n- E
+ rin books the room for the next meeting.
+ORGANIZER;CN=Alice Example:mailto:alice@example.com
+END:VJOURNAL
+BEGIN:VJOURNAL
+UID:journal-2@journal.example.com
+DTSTAMP:20270317T080000Z
+DTSTART;VALUE=DATE:20270317
+SUMMARY:Ideas for the next quarter
+STATUS:DRAFT
+DESCRIPTION:Unsorted notes\, still a draft.
+END:VJOURNAL
+END:VCALENDAR

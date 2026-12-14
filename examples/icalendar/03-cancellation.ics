@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Corp.//Example Calendar 4.2//EN
+METHOD:CANCEL
+BEGIN:VEVENT
+UID:9b0e44c1-2f7a-4e0b-8d33-5a6c7e8f9012@calendar.example.com
+DTSTAMP:20270301T101500Z
+SEQUENCE:3
+STATUS:CANCELLED
+SUMMARY:Cancelled: Team lunch at the Sample Bistro
+DTSTART;TZID=America/New_York:20270305T120000
+DTEND;TZID=America/New_York:20270305T133000
+LOCATION:Sample Bistro\, 100 Placeholder Avenue\, Exampleville
+ORGANIZER;CN=Mallory Fictional:mailto:mallory@example.org
+ATTENDEE;CN=Bob Sample;PARTSTAT=NEEDS-ACTION:mailto:bob@example.com
+ATTENDEE;CN=Carol Placeholder;PARTSTAT=NEEDS-ACTION:mailto:carol@example.or
+ g
+COMMENT:The bistro is closed for renovation. We will find another date.
+END:VEVENT
+END:VCALENDAR

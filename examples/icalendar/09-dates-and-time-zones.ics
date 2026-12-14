@@ -1,0 +1,82 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Corp.//Example Calendar 4.2//EN
+METHOD:PUBLISH
+X-WR-CALNAME:Dates and time zones
+X-WR-TIMEZONE:Europe/Prague
+BEGIN:VEVENT
+UID:all-day@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:All-day event (one day)
+DTSTART;VALUE=DATE:20270405
+DTEND;VALUE=DATE:20270406
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:multi-day@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:Example conference (three days)
+DTSTART;VALUE=DATE:20270517
+DTEND;VALUE=DATE:20270520
+LOCATION:Exampleton Congress Centre
+URL:https://conference.example.org/2027
+END:VEVENT
+BEGIN:VEVENT
+UID:all-day-duration@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:Holiday (DTSTART + DURATION in days)
+DTSTART;VALUE=DATE:20270802
+DURATION:P2W
+END:VEVENT
+BEGIN:VEVENT
+UID:utc@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:Time written in UTC
+DTSTART:20270610T070000Z
+DTEND:20270610T080000Z
+END:VEVENT
+BEGIN:VEVENT
+UID:floating@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:Floating time: wake up at 6:30 wherever you are
+DTSTART:20270611T063000
+DURATION:PT30M
+END:VEVENT
+BEGIN:VEVENT
+UID:iana-zone@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:Video call with the New York office (zone not defined in the file)
+DTSTART;TZID=America/New_York:20270614T100000
+DTEND;TZID=America/New_York:20270614T110000
+END:VEVENT
+BEGIN:VEVENT
+UID:windows-zone@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:Call with the Tokyo office (Windows zone name\, not defined in the
+  file)
+DTSTART;TZID=Tokyo Standard Time:20270615T170000
+DTEND;TZID=Tokyo Standard Time:20270615T173000
+END:VEVENT
+BEGIN:VEVENT
+UID:overnight@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:Night train (crosses midnight)
+DTSTART:20270620T203000Z
+DTEND:20270621T053000Z
+LOCATION:Exampleton Central Station
+END:VEVENT
+BEGIN:VEVENT
+UID:extended-format@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:Lenient parsing: extended ISO 8601 format and 24:00
+DTSTART:2027-06-22T22:00:00Z
+DTEND:20270622T240000Z
+END:VEVENT
+BEGIN:VEVENT
+UID:legacy-tzid@calendar.example.com
+DTSTAMP:20270101T000000Z
+SUMMARY:Legacy TZID prefix written by old Mozilla calendars
+DTSTART;TZID=/mozilla.org/20050126_1/Europe/Prague:20270701T090000
+DTEND;TZID=/mozilla.org/20050126_1/Europe/Prague:20270701T100000
+END:VEVENT
+END:VCALENDAR

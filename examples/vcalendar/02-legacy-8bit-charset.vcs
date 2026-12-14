@@ -1,0 +1,13 @@
+BEGIN:VCALENDAR
+VERSION:1.0
+PRODID:-//Example Desktop Organizer//1.0//CS
+TZ:+01
+BEGIN:VEVENT
+SUMMARY;CHARSET=WINDOWS-1250:Schùzka výboru zahrádkáøù
+LOCATION:Klubovna, Ukázková 3, Dolní Pøíkladov
+DESCRIPTION:Pøineste prosím zápis z minulé schùze.
+DTSTART:20270410T180000
+DTEND:20270410T200000
+ATTENDEE;ROLE=OWNER:Žofie Pøíkladová <zofie@example.net>
+END:VEVENT
+END:VCALENDAR

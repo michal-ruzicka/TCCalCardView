@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Example Corp.//Example Calendar 4.2//EN
+METHOD:COUNTER
+BEGIN:VEVENT
+UID:3f1c2b7e-0d55-4a5e-9c41-7d1e2f9a6b01@calendar.example.com
+DTSTAMP:20270212T120000Z
+SEQUENCE:0
+SUMMARY:Quarterly planning: Project Lighthouse
+DTSTART:20270317T080000Z
+DTEND:20270317T093000Z
+ORGANIZER;CN=Alice Example:mailto:alice@example.com
+ATTENDEE;CN=Carol Placeholder;PARTSTAT=TENTATIVE:mailto:carol@example.org
+COMMENT:Could we move it to Wednesday morning? I have a customer visit on
+  Tuesday afternoon.
+END:VEVENT
+END:VCALENDAR
