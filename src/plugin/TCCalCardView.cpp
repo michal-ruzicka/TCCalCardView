@@ -36,7 +36,7 @@ HINSTANCE g_instance = nullptr;
 constexpr wchar_t kClassName[] = L"TCCalCardViewWindow";
 constexpr char kDetectString[] =
     "EXT=\"ICS\" | EXT=\"ICAL\" | EXT=\"ICALENDAR\" | EXT=\"IFB\" | EXT=\"VCS\" | EXT=\"VCF\" | EXT=\"VCARD\" | "
-    "EXT=\"EML\"";   // e-mails are declined in ListLoad unless they carry calendar or contact data
+    "EXT=\"EML\" | EXT=\"EMLX\"";   // e-mails are declined in ListLoad unless they carry calendar or contact data
 
 // Page background per scheme, matching --bg in render_html.cpp, so that
 // the control does not flash white before a dark page arrives.

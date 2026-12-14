@@ -2,8 +2,9 @@
 // Copyright 2026 Michal Růžička <ruzicka.mich@gmail.com>
 
 // E-mail messages (RFC 5322 / MIME, the .eml files of Thunderbird, Outlook
-// "Save as" and most other mail programs): finds the calendar and contact
-// data a message carries, so the usual parsers can show it.
+// "Save as" and most other mail programs, and Apple Mail's .emlx): finds
+// the calendar and contact data a message carries, so the usual parsers
+// can show it.
 //
 // Only what is needed for that is read: the headers shown to the reader,
 // the MIME structure, and the bodies of parts that hold iCalendar,
@@ -53,6 +54,11 @@ Message ParseMessage(std::string_view bytes, const ParseOptions& options);
 // RFC 2047 encoded words ("=?UTF-8?Q?Caf=C3=A9?="), with raw 8-bit text
 // decoded as UTF-8 or `fallback`.
 std::string DecodeHeaderText(std::string_view raw, Charset fallback);
+
+// Apple Mail's .emlx (and .partial.emlx): the message inside, without the
+// byte count before it and the property list after it. Other input is
+// returned unchanged.
+std::string_view UnwrapEmlx(std::string_view bytes);
 
 // RFC 5322 date ("Tue, 16 Mar 2027 14:00:00 +0100", obsolete zones and
 // two-digit years included) to UTC seconds.

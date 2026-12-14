@@ -13,6 +13,7 @@ examples/**/*.ifb -text
 examples/**/*.vcs -text
 examples/**/*.vcf -text
 examples/**/*.eml -text
+examples/**/*.emlx -text
 
 # Explicitly mark binary formats so git never touches their bytes.
 *.png    binary

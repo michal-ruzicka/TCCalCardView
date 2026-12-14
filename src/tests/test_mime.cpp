@@ -90,6 +90,21 @@ TEST(MimeDetection)
     CHECK(!LooksLikeMessage(""));
 }
 
+TEST(MimeEmlx)
+{
+    const std::string msg = "From: a@example.com\n\nbody\n";
+    const std::string emlx = std::to_string(msg.size()) + "      \n" + msg + "<?xml version=\"1.0\"?><plist/>\n";
+    CHECK_EQ(std::string(UnwrapEmlx(emlx)), msg);
+    CHECK(LooksLikeMessage(emlx));
+    // A count past the end keeps what there is; CRLF after the count works.
+    CHECK_EQ(std::string(UnwrapEmlx("999\r\nFrom: a\n")), std::string("From: a\n"));
+    // Not an .emlx: returned as it is.
+    CHECK_EQ(std::string(UnwrapEmlx("12 apples\n")), std::string("12 apples\n"));
+    CHECK_EQ(std::string(UnwrapEmlx("12345")), std::string("12345"));
+    CHECK_EQ(std::string(UnwrapEmlx("123456789012345\nx")), std::string("123456789012345\nx"));
+    CHECK_EQ(std::string(UnwrapEmlx("BEGIN:VCALENDAR\n")), std::string("BEGIN:VCALENDAR\n"));
+}
+
 TEST(MimeStructure)
 {
     // Nested multiparts, a transfer encoding, a duplicate, an unrelated

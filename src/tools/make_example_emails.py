@@ -8,7 +8,8 @@ program sends them, so the e-mail support can be tried and tested: an
 invitation sent as a text/calendar alternative and again as an .ics
 attachment, a reply with base64 and encoded-word headers, a forwarded
 cancellation inside message/rfc822 next to a windows-1250 calendar with an
-RFC 2231 file name, and a contact card attachment. All people, addresses
+RFC 2231 file name, a contact card attachment, and a counter-proposal as
+Apple Mail stores it (.emlx). All people, addresses
 and events are fictional, like every other example.
 
 The output is deterministic: fixed boundaries, dates and identifiers.
@@ -231,8 +232,47 @@ def contact():
     ])
 
 
+def apple_mail():
+    """An .emlx: byte count, the message with LF line ends, a property list."""
+    ics = example("icalendar/04-counter-proposal.ics")
+    message = (
+        "From: Carol Placeholder <carol@example.org>\n"
+        "To: Alice Example <alice@example.com>\n"
+        "Subject: New Time Proposed: Quarterly planning\n"
+        "Date: Sat, 13 Feb 2027 08:05:17 -0800\n"
+        "Message-Id: <counter-0005@mail.example.org>\n"
+        "Mime-Version: 1.0 (1.0)\n"
+        "Content-Type: multipart/mixed; boundary=\"Apple-Mail-0005\"\n"
+        "\n"
+        "--Apple-Mail-0005\n"
+        "Content-Transfer-Encoding: 7bit\n"
+        "Content-Type: text/plain; charset=us-ascii\n"
+        "\n"
+        "Could we move it by a day?\n"
+        "\n"
+        "--Apple-Mail-0005\n"
+        "Content-Disposition: attachment; filename=counter.ics\n"
+        "Content-Type: text/calendar; method=COUNTER; name=counter.ics; charset=utf-8\n"
+        "Content-Transfer-Encoding: base64\n"
+        "\n"
+    ).encode("utf-8") + b64(ics).replace(b"\r\n", b"\n") + b"\n\n--Apple-Mail-0005--\n"
+    plist = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+        '<plist version="1.0">\n<dict>\n'
+        '\t<key>date-last-viewed</key>\n\t<integer>1802333117</integer>\n'
+        '\t<key>date-received</key>\n\t<integer>1802333117</integer>\n'
+        '\t<key>flags</key>\n\t<integer>8590195713</integer>\n'
+        '</dict>\n</plist>\n'
+    ).encode("utf-8")
+    os.makedirs(os.path.join(EXAMPLES, "email"), exist_ok=True)
+    with open(os.path.join(EXAMPLES, "email", "05-apple-mail.emlx"), "wb") as f:
+        f.write(str(len(message)).encode("ascii") + b"        \n" + message + plist)
+
+
 if __name__ == "__main__":
     invitation()
     reply()
     forwarded_cancellation()
     contact()
+    apple_mail()

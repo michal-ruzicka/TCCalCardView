@@ -16,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cancelled occurrences linked to their own cards), reminders, attachments, tasks, journal
   entries, free/busy, and contact cards with photos, an index for address
   books and links between group members.
-- **E-mail messages (`.eml`)** that carry an invitation or a contact card:
+- **E-mail messages (`.eml`, and Apple Mail's `.emlx`)** that carry an
+  invitation or a contact card:
   the calendar and contact parts are found in any MIME structure (also in
   forwarded messages and attachments, in any transfer encoding and
   charset) and shown below the message's sender, recipients, date and

@@ -1,0 +1,44 @@
+1383        
+From: Carol Placeholder <carol@example.org>
+To: Alice Example <alice@example.com>
+Subject: New Time Proposed: Quarterly planning
+Date: Sat, 13 Feb 2027 08:05:17 -0800
+Message-Id: <counter-0005@mail.example.org>
+Mime-Version: 1.0 (1.0)
+Content-Type: multipart/mixed; boundary="Apple-Mail-0005"
+
+--Apple-Mail-0005
+Content-Transfer-Encoding: 7bit
+Content-Type: text/plain; charset=us-ascii
+
+Could we move it by a day?
+
+--Apple-Mail-0005
+Content-Disposition: attachment; filename=counter.ics
+Content-Type: text/calendar; method=COUNTER; name=counter.ics; charset=utf-8
+Content-Transfer-Encoding: base64
+
+QkVHSU46VkNBTEVOREFSDQpWRVJTSU9OOjIuMA0KUFJPRElEOi0vL0V4YW1wbGUgQ29ycC4vL0V4
+YW1wbGUgQ2FsZW5kYXIgNC4yLy9FTg0KTUVUSE9EOkNPVU5URVINCkJFR0lOOlZFVkVOVA0KVUlE
+OjNmMWMyYjdlLTBkNTUtNGE1ZS05YzQxLTdkMWUyZjlhNmIwMUBjYWxlbmRhci5leGFtcGxlLmNv
+bQ0KRFRTVEFNUDoyMDI3MDIxMlQxMjAwMDBaDQpTRVFVRU5DRTowDQpTVU1NQVJZOlF1YXJ0ZXJs
+eSBwbGFubmluZzogUHJvamVjdCBMaWdodGhvdXNlDQpEVFNUQVJUOjIwMjcwMzE3VDA4MDAwMFoN
+CkRURU5EOjIwMjcwMzE3VDA5MzAwMFoNCk9SR0FOSVpFUjtDTj1BbGljZSBFeGFtcGxlOm1haWx0
+bzphbGljZUBleGFtcGxlLmNvbQ0KQVRURU5ERUU7Q049Q2Fyb2wgUGxhY2Vob2xkZXI7UEFSVFNU
+QVQ9VEVOVEFUSVZFOm1haWx0bzpjYXJvbEBleGFtcGxlLm9yZw0KQ09NTUVOVDpDb3VsZCB3ZSBt
+b3ZlIGl0IHRvIFdlZG5lc2RheSBtb3JuaW5nPyBJIGhhdmUgYSBjdXN0b21lciB2aXNpdCBvbg0K
+ICBUdWVzZGF5IGFmdGVybm9vbi4NCkVORDpWRVZFTlQNCkVORDpWQ0FMRU5EQVINCg==
+
+--Apple-Mail-0005--
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>date-last-viewed</key>
+	<integer>1802333117</integer>
+	<key>date-received</key>
+	<integer>1802333117</integer>
+	<key>flags</key>
+	<integer>8590195713</integer>
+</dict>
+</plist>

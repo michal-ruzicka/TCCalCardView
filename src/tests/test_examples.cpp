@@ -24,7 +24,9 @@ std::map<std::string, std::string> LoadExamples()
     for (const auto& e : fs::recursive_directory_iterator(TCCV_EXAMPLES_DIR)) {
         if (!e.is_regular_file()) continue;
         const std::string ext = e.path().extension().string();
-        if (ext != ".ics" && ext != ".ifb" && ext != ".vcs" && ext != ".vcf" && ext != ".eml") continue;
+        if (ext != ".ics" && ext != ".ifb" && ext != ".vcs" && ext != ".vcf" && ext != ".eml" &&
+            ext != ".emlx")
+            continue;
         std::ifstream in(e.path(), std::ios::binary);
         files[fs::relative(e.path(), TCCV_EXAMPLES_DIR).generic_string()] =
             std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
@@ -211,4 +213,13 @@ TEST(ExampleEmails)
     CHECK_CONTAINS(text, "Alice Example.vcf  (text/vcard, 5 KB)");
     const std::string html = RenderHtml(card, Env(), RenderOptions{});
     CHECK_CONTAINS(html, "<article class=\"card kind-message\" id=\"message\">");
+
+    // Apple Mail's .emlx: the property list after the message is not part of it.
+    const Document apple = Load("email/05-apple-mail.emlx");
+    CHECK(apple.isMessage);
+    CHECK_EQ(apple.calendars.size(), size_t(1));
+    text = RenderText(apple, Env());
+    CHECK_CONTAINS(text, "*** Counter-proposal: Carol Placeholder");
+    CHECK_CONTAINS(text, "Contains: counter.ics  (text/calendar, method COUNTER, 562 bytes)");
+    CHECK(text.find("plist") == std::string::npos);
 }

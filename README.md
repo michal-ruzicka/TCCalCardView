@@ -41,9 +41,9 @@ management*), was dropped because "TCPimView" reads as "TCP" at a glance.
 | `.ifb` | iCalendar free/busy | Free/busy publishing |
 | `.vcs` | vCalendar 1.0 | Older phones, Outlook's "vCalendar format" |
 | `.vcf`, `.vcard` | vCard 2.1, 3.0 (RFC 2426) and 4.0 (RFC 6350, with RFC 6474 and RFC 9554) | Contact exports, e-mail attachments, phones |
-| `.eml` | E-mail messages (RFC 5322 / MIME) that carry any of the above | Invitations and contact cards saved from Thunderbird, Outlook and other mail programs |
+| `.eml`, `.emlx` | E-mail messages (RFC 5322 / MIME) that carry any of the above | Invitations and contact cards saved from Thunderbird, Outlook and other mail programs; `.emlx` is how Apple Mail stores messages |
 
-An `.eml` file is shown only when it carries calendar or contact data: as
+An `.eml` or `.emlx` file is shown only when it carries calendar or contact data: as
 the `text/calendar` part of an invitation, as an `.ics`, `.vcs` or `.vcf`
 attachment, or inside a forwarded message. Its sender, recipients, date
 and subject appear above the cards. Any other e-mail is left to the next
@@ -274,13 +274,13 @@ Microsoft component.
   `RRULE`/`EXRULE` lines are only described in words.
 - Attachments are listed, not opened; pictures behind URLs are not loaded
   (by design, see above).
-- `MaxFileSizeMB` (32 MB by default) applies to a whole `.eml`, so an
+- `MaxFileSizeMB` (32 MB by default) applies to a whole `.eml`/`.emlx`, so an
   invitation in a message with large attachments is left to Lister unless
   the limit is raised.
 - Of an e-mail, only the headers and the calendar and contact parts are
   shown, not the text of the message. Outlook's `.msg` files and its
-  `winmail.dat` (TNEF) attachments, LDIF, jCard/jCal and other formats are
-  not read yet.
+  `winmail.dat` (TNEF) attachments (a proprietary binary format), mailbox
+  files (`.mbox`), LDIF, jCard/jCal and other formats are not read.
 - Find cannot tell Lister "not found" in the page view.
 
 ## For Developers

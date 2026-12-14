@@ -4,6 +4,7 @@
 #include "mime.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <cctype>
 #include <map>
 #include <set>
@@ -322,9 +323,31 @@ private:
     std::set<std::string> seen_;
 };
 
+}  // namespace
+
+std::string_view UnwrapEmlx(std::string_view bytes)
+{
+    // Apple Mail's .emlx: the message length in bytes on a line of its
+    // own, the message, then an XML property list with the mail flags.
+    size_t i = 0;
+    while (i < bytes.size() && i < 12 && bytes[i] >= '0' && bytes[i] <= '9') ++i;
+    if (i == 0 || i >= 12) return bytes;
+    size_t eol = i;
+    while (eol < bytes.size() && (bytes[eol] == ' ' || bytes[eol] == '\t' || bytes[eol] == '\r')) ++eol;
+    if (eol >= bytes.size() || bytes[eol] != '\n') return bytes;
+    uint64_t length = 0;
+    for (size_t k = 0; k < i; ++k) length = length * 10 + static_cast<uint64_t>(bytes[k] - '0');
+    const std::string_view rest = bytes.substr(eol + 1);
+    // A length past the end (a truncated file) keeps what there is.
+    return rest.substr(0, static_cast<size_t>(std::min<uint64_t>(length, rest.size())));
+}
+
+namespace {
+
 std::string_view SkipPreamble(std::string_view bytes)
 {
     if (bytes.size() >= 3 && bytes.compare(0, 3, "\xEF\xBB\xBF") == 0) bytes.remove_prefix(3);
+    bytes = UnwrapEmlx(bytes);
     // An mbox "From " separator line, as some programs save it.
     if (bytes.size() > 5 && bytes.compare(0, 5, "From ") == 0) {
         const size_t nl = bytes.find('\n');

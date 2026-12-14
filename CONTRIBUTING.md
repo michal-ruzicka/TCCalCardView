@@ -393,7 +393,8 @@ file bytes ─▶ contentline ─▶ vcard / icalendar ─▶ Document ─▶ vi
 
 - **`mime`** reads e-mail messages: it is chosen by content, not by file
   name (`LooksLikeMessage`: a header block with a usual field, and no
-  `BEGIN:` first). It decodes the headers that are shown (RFC 2047 encoded
+  `BEGIN:` first; an `.emlx` byte-count line and trailing property list
+  are removed first by `UnwrapEmlx`). It decodes the headers that are shown (RFC 2047 encoded
   words, RFC 2231 parameters, the `Date`), walks `multipart/*` and
   forwarded `message/rfc822` parts, and transfer-decodes only the parts
   that hold calendar or contact data (by media type or file name),
