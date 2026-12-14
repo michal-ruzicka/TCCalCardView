@@ -44,6 +44,10 @@ constexpr COLORREF kLightBackground = RGB(0xf4, 0xf5, 0xf7);
 constexpr COLORREF kDarkBackground = RGB(0x17, 0x19, 0x1d);
 constexpr COLORREF kDarkText = RGB(0xe6, 0xe8, 0xeb);
 
+// Spelled out: older SDK headers lack them (Windows 10 1809's WebP decoder).
+constexpr GUID kContainerFormatWebp = {0xe094b0e2, 0x67f2, 0x45b3, {0xb0, 0xea, 0x11, 0x53, 0x37, 0xca, 0x7c, 0xf3}};
+constexpr GUID kVendorMicrosoftBuiltIn = {0x257a30fd, 0x06b6, 0x462b, {0xae, 0xa4, 0x63, 0xf7, 0x0b, 0x86, 0xe5, 0x33}};
+
 struct Session {
     HWND hwnd = nullptr;
     HWND edit = nullptr;                 // text view (fallback or Renderer=text)
@@ -314,9 +318,24 @@ void Destroy(Session* s)
 
 // --- Thumbnails --------------------------------------------------------------------
 
-HBITMAP DecodeThumbnail(const std::string& bytes, int width, int height)
+// The container format the core sniffed (SniffImageMime). The picture is
+// decoded only by Windows' own decoder for that format: letting WIC pick
+// by content would hand untrusted bytes to any third-party codec installed
+// on the machine.
+const GUID* ContainerFormat(const std::string& mime)
 {
-    if (bytes.empty() || bytes.size() > 0x7FFFFFFF || width <= 0 || height <= 0) return nullptr;
+    if (mime == "image/jpeg") return &GUID_ContainerFormatJpeg;
+    if (mime == "image/png") return &GUID_ContainerFormatPng;
+    if (mime == "image/gif") return &GUID_ContainerFormatGif;
+    if (mime == "image/bmp") return &GUID_ContainerFormatBmp;
+    if (mime == "image/webp") return &kContainerFormatWebp;
+    return nullptr;
+}
+
+HBITMAP DecodeThumbnail(const std::string& bytes, const std::string& mime, int width, int height)
+{
+    const GUID* format = ContainerFormat(mime);
+    if (!format || bytes.empty() || bytes.size() > 0x7FFFFFFF || width <= 0 || height <= 0) return nullptr;
     IWICImagingFactory* factory = nullptr;
     IWICStream* stream = nullptr;
     IWICBitmapDecoder* decoder = nullptr;
@@ -330,7 +349,8 @@ HBITMAP DecodeThumbnail(const std::string& bytes, int width, int height)
         SUCCEEDED(factory->CreateStream(&stream)) &&
         SUCCEEDED(stream->InitializeFromMemory(reinterpret_cast<BYTE*>(const_cast<char*>(bytes.data())),
                                                static_cast<DWORD>(bytes.size()))) &&
-        SUCCEEDED(factory->CreateDecoderFromStream(stream, nullptr, WICDecodeMetadataCacheOnDemand, &decoder)) &&
+        SUCCEEDED(factory->CreateDecoder(*format, &kVendorMicrosoftBuiltIn, &decoder)) &&
+        SUCCEEDED(decoder->Initialize(stream, WICDecodeMetadataCacheOnDemand)) &&
         SUCCEEDED(decoder->GetFrame(0, &frame)) && SUCCEEDED(frame->GetSize(&w, &h)) && w > 0 && h > 0) {
         // Fit into width x height, keeping the aspect ratio; never enlarge.
         double scale = std::min(static_cast<double>(width) / w, static_cast<double>(height) / h);
@@ -509,7 +529,7 @@ HBITMAP __stdcall ListGetPreviewBitmapW(wchar_t* FileToLoad, int width, int heig
     const calcard::Media* picture = doc.FirstPicture();
     if (!picture) return nullptr;
     const HRESULT co = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-    HBITMAP bmp = DecodeThumbnail(picture->data, width, height);
+    HBITMAP bmp = DecodeThumbnail(picture->data, picture->mime, width, height);
     if (SUCCEEDED(co)) CoUninitialize();
     return bmp;
 }
