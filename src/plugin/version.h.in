@@ -11,7 +11,7 @@
 
 #define TCCV_VERSION_CSV    @TCCV_VER_MAJOR@,@TCCV_VER_MINOR@,@TCCV_VER_PATCH@,0
 #define TCCV_VERSION_STR    "@TCCV_VER_MAJOR@.@TCCV_VER_MINOR@.@TCCV_VER_PATCH@.0"
-#define TCCV_PRODUCT_VER    "@TCCV_VERSION@"  /* as in pluginst.inf, e.g. "0.1.0-devel" */
+#define TCCV_PRODUCT_VER    "@TCCV_VERSION@"  /* as in pluginst.inf, e.g. "1.0.0-devel" */
 
 /* TCCalCardView.wlx (32-bit) or TCCalCardView.wlx64 (64-bit): the name Total Commander requires per bitness */
 #define TCCV_FILE_NAME      "@TCCV_FILE_NAME@"

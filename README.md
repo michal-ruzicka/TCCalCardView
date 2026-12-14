@@ -11,7 +11,7 @@ contact card with its photo, an address book with an index.
   <img src="docs/invitation.png" alt="A meeting invitation: the time in the reader's time zone, the place with a map link, online meeting links, the description, eleven attendees grouped by role with their answers, three reminders and two attachments" width="560">
 </picture>
 
-*Version 0.1.0 is in development and has not yet been tested inside Total
+*Version 1.0.0 is in development and has not yet been tested inside Total
 Commander; see [Known Limitations](#known-limitations).*
 
 ## Why "TCCalCardView"
@@ -253,7 +253,7 @@ Microsoft component.
 
 ## Known Limitations
 
-- Version 0.1.0 has been built and its core tested on Linux, but the plugin
+- Version 1.0.0 has been built and its core tested on Linux, but the plugin
   has not yet run inside Total Commander on Windows.
 - Recurring series list their first 30 dates. Rules that repeat more often
   than daily (`FREQ=HOURLY` and finer) and rules with more than four
