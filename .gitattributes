@@ -1,0 +1,19 @@
+# Normalize all text files to CRLF on checkout — this is a Windows-only tool
+# and CRLF is the native line ending for Windows text editors.
+# git still stores LF internally; the eol=crlf applies on checkout.
+* text=auto eol=crlf
+
+# The example files are test input whose exact bytes matter: line endings,
+# legacy 8-bit charsets and UTF-16. Git must never convert them.
+examples/**/*.ics -text
+examples/**/*.ifb -text
+examples/**/*.vcs -text
+examples/**/*.vcf -text
+
+# Explicitly mark binary formats so git never touches their bytes.
+*.png    binary
+*.wlx    binary
+*.wlx64  binary
+*.exe    binary
+*.dll    binary
+*.zip    binary
