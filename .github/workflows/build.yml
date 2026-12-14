@@ -1,0 +1,121 @@
+name: Build
+
+# Runs on every push (all branches) and on every pull request.
+# Purpose: verify that both bitnesses build and pass the tests, and that the
+# portable core passes them under ASan/UBSan and survives a short fuzzing run.
+# Releases are NOT published here — artifacts are signed locally and
+# uploaded to GitHub Releases by hand (see CONTRIBUTING.md).
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Why are you running this manually? Testing reproducibility (after Microsoft's build environment changes?) or something else?"
+        required: false
+
+# Restrict the GITHUB_TOKEN to the minimum required — read-only checkout.
+# The workflow does not publish releases or open PRs, so no write access
+# is needed.
+permissions:
+  contents: read
+
+# Cancel any in-progress run for the same ref so a fast-follow push does
+# not queue up behind a stale one.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Visual Studio Build Tools, pinned to one release so that CI builds with the
+# same toolset libraries and Windows SDK as a local build of that version
+# (build.cmd EXPECTED_VS). The fixed-version bootstrapper comes from
+# https://learn.microsoft.com/visualstudio/releases/2026/release-history; its
+# SHA-256 is part of the URL and checked again below. Bump the three together
+# with EXPECTED_VS, in a commit of their own.
+env:
+  VS_BUILDTOOLS_VERSION: 18.12.0
+  VS_BUILDTOOLS_URL: https://download.visualstudio.microsoft.com/download/pr/4aa37a90-1dc9-4507-9e7b-49134341b6c4/5e7c32e82c89b3d69a2c818f3b06679909729b05e94609e3367bbb554d627f55/vs_BuildTools.exe
+  VS_BUILDTOOLS_SHA256: 5e7c32e82c89b3d69a2c818f3b06679909729b05e94609e3367bbb554d627f55
+  # build.cmd uses this installation even if the runner image has a newer
+  # Visual Studio that vswhere would prefer.
+  TCCV_VSINSTALL: C:\BuildTools
+
+jobs:
+  # The portable core (parsers and renderers) on Linux, with clang's
+  # sanitizers and a one-minute libFuzzer run seeded with the examples.
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Unit and example tests (ASan, UBSan)
+        run: |
+          cmake -S src -B build/linux -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=Debug -DTCCV_SANITIZE=ON
+          cmake --build build/linux -j "$(nproc)"
+          ctest --test-dir build/linux --output-on-failure
+
+      - name: Fuzz for one minute
+        run: |
+          cmake -S src -B build/fuzz -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=RelWithDebInfo -DTCCV_FUZZ=ON
+          cmake --build build/fuzz -j "$(nproc)" --target fuzz_document
+          mkdir -p build/fuzz/corpus
+          find examples -type f ! -name '*.md' -exec cp {} build/fuzz/corpus/ \;
+          build/fuzz/fuzz_document -max_total_time=60 -max_len=16384 -timeout=10 build/fuzz/corpus
+
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Install Visual Studio 2026 Build Tools of the pinned release. The
+      # .vsconfig includes the VC.CMake.Project component, so CMake (and
+      # Ninja) ship with the Build Tools — build.cmd puts them on PATH via
+      # VsDevCmd.bat. No separate CMake install is needed; relying on the
+      # bundled CMake also keeps the local and CI toolchains identical for
+      # reproducible builds.
+      - name: Setup the build environment
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'vs_BuildTools.exe'
+          Invoke-WebRequest -Uri $env:VS_BUILDTOOLS_URL -OutFile $exe
+          $actual = (Get-FileHash -Algorithm SHA256 $exe).Hash.ToLower()
+          if ($actual -ne $env:VS_BUILDTOOLS_SHA256) { throw "vs_BuildTools.exe hash mismatch: $actual" }
+          $version = (Get-Item $exe).VersionInfo.ProductVersion
+          if ($version -ne $env:VS_BUILDTOOLS_VERSION) { throw "vs_BuildTools.exe installs $version, not $env:VS_BUILDTOOLS_VERSION" }
+          $setup = Start-Process -FilePath $exe -Wait -PassThru -ArgumentList @(
+            '--config', (Join-Path $PWD '.vsconfig'), '--installPath', $env:TCCV_VSINSTALL,
+            '--quiet', '--wait', '--norestart', '--nocache')
+          # 3010 means "reboot requested", which is still a successful install
+          if ($setup.ExitCode -ne 0 -and $setup.ExitCode -ne 3010) { throw "vs_BuildTools.exe exited with $($setup.ExitCode)" }
+
+      # build.cmd locates Visual Studio Build Tools via vswhere, activates the
+      # compiler environment for each target architecture via VsDevCmd.bat,
+      # and drives CMake (NMake Makefiles generator) for both x64 and x86.
+      - name: Build (x86 + x64)
+        shell: cmd
+        run: build.cmd
+
+      # The fingerprints describe toolchain, libraries, options and hashes of
+      # each bitness; compare them with a local build's when the ZIP hashes
+      # differ (CONTRIBUTING.md, "When the hashes differ").
+      - name: Upload build fingerprints
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: TCCalCardView-fingerprints
+          path: build\fingerprint-*.txt
+          if-no-files-found: warn
+          retention-days: 90
+
+      # Make the distributable ZIP downloadable from the Actions run page.
+      # It is not published as a GitHub Release — that step is done locally
+      # after GPG-signing the artifact.
+      - name: Upload distributable ZIP
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: TCCalCardView-dist
+          path: dist\*.zip
+          if-no-files-found: error
+          retention-days: 90
+
