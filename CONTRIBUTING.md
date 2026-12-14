@@ -469,7 +469,7 @@ so Total Commander tries the next plugin. The page view lives in
   where it is compiled and linked with llvm-mingw. Points to check first
   on Windows: `ExecuteScript` with script disabled (scrolling with the
   keyboard, *Copy*), find (`F7`), printing, dark mode switching
-  (`lc_newparams`), thumbnails, `.eml` files.
+  (`lc_newparams`), thumbnails, `.eml` and `.emlx` files.
 - Rules more frequent than daily are described, not expanded. The dates
   of a series are listed in the event's own zone and shown in the viewer's;
   RDATE periods count by their start.
@@ -553,9 +553,14 @@ developer's machine.
 1. On a feature branch, set `version=X.Y.Z` (dropping the `-devel` suffix)
    and `release-date=` in `src\pluginst.inf`, and turn the `[Unreleased]`
    section of `CHANGELOG.md` into `## [vX.Y.Z] – YYYY-MM-DD` (and update the
-   link references at its end), in a final
-   "Bump plugin version to vX.Y.Z" commit. Development after a release
-   continues as `X.Y.Z-devel` of the next version.
+   link references at its end: `[Unreleased]` compares `vX.Y.Z...HEAD`,
+   `[vX.Y.Z]` compares with the previous tag or, for the first release,
+   points at `releases/tag/vX.Y.Z`), in a final
+   "Bump plugin version to vX.Y.Z" commit. Before the first release, the
+   same commit also drops the "in development" note under the README's
+   first picture and rewords the testing status in both *Known
+   Limitations* sections (README and this file). Development after a
+   release continues as `X.Y.Z-devel` of the next version.
 2. Open a PR, get it reviewed, and merge into `main`.
 3. On `main`, tag and push:
    ```

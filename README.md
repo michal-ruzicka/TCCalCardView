@@ -251,7 +251,10 @@ treats them as untrusted.
   and every external resource. Everything taken from a file is escaped;
   colors and links are checked against strict rules (links only `http`,
   `https`, `mailto` and `tel`), and embedded pictures are shown only when
-  their content really is a JPEG, PNG, GIF, WebP or BMP image.
+  their content really is a JPEG, PNG, GIF, WebP or BMP image (thumbnails
+  are decoded only by Windows' own decoder for that format). Unicode
+  direction overrides are removed, so a file name with one hidden inside
+  cannot make `invoice.exe` read as something harmless.
 - **Links open only when you click them**, in your default program, never
   inside the plugin. Downloads, pop-up windows and other protocols are
   refused.

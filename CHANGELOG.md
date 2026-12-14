@@ -13,15 +13,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   vCalendar 1.0 (`.vcs`) and vCard 2.1/3.0/4.0 (`.vcf`) files as a page:
   invitations and replies with times in your own time zone, attendees and
   their answers, recurrence in words and its first 30 dates (moved and
-  cancelled occurrences linked to their own cards), reminders, attachments, tasks, journal
-  entries, free/busy, and contact cards with photos, an index for address
-  books and links between group members.
+  cancelled occurrences linked to their own cards), reminders,
+  attachments, tasks, journal entries, free/busy, and contact cards with
+  photos, an index for address books and links between group members.
 - **E-mail messages (`.eml`, and Apple Mail's `.emlx`)** that carry an
-  invitation or a contact card:
-  the calendar and contact parts are found in any MIME structure (also in
-  forwarded messages and attachments, in any transfer encoding and
-  charset) and shown below the message's sender, recipients, date and
-  subject. Other e-mails are left to the next plugin.
+  invitation or a contact card: the calendar and contact parts are found
+  in any MIME structure (also in forwarded messages and attachments, in
+  any transfer encoding and charset) and shown below the message's
+  sender, recipients, date and subject. Other e-mails are left to the
+  next plugin.
 - **Offline, script-free page view** in the WebView2 Runtime that Windows
   provides, with a plain-text view when it is missing (or `Renderer=text`).
 - **Lister commands:** copy, select all, find, print, dark mode, thumbnails
