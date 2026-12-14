@@ -7,6 +7,7 @@
 #include <algorithm>
 
 #include "document.h"
+#include "text.h"
 #include "view.h"
 
 namespace calcard {
@@ -85,7 +86,7 @@ std::string RenderText(const Document& doc, const Environment& env)
     out += "File details\n";
     Fields(out, v.details, "  ");
     for (const auto& w : v.warnings) out += "  note: " + w + "\n";
-    return out;
+    return StripBidiControls(out);   // the page itself uses none
 }
 
 }  // namespace calcard

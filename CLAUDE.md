@@ -73,6 +73,9 @@ toolchain file; MinGW lacks `EventToken.h` (a one-line stub defining
   a CSP (`default-src 'none'; img-src data:; style-src 'unsafe-inline'`),
   links are emitted only for `http(s)`, `mailto`, `tel` and `#fragments`
   (`IsSafeHref`), pictures only after their bytes sniff as an image.
+  Both renderers strip bidi embedding/override/isolate controls from their
+  output (`StripBidiControls`), so no text can disguise itself. Thumbnails
+  are decoded only by WIC's built-in decoder for the sniffed format.
 - **Every example parses without warnings** (`test_examples.cpp`). A new
   example that is *meant* to be broken belongs in a unit test instead.
 - **Examples use fictional data only**: RFC 2606 domains (`example.com`,

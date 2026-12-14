@@ -329,6 +329,23 @@ std::string SanitizeText(std::string_view s)
     return out;
 }
 
+std::string StripBidiControls(std::string_view s)
+{
+    std::string out;
+    out.reserve(s.size());
+    for (size_t i = 0; i < s.size(); ++i) {
+        if (i + 2 < s.size() && static_cast<unsigned char>(s[i]) == 0xE2) {
+            const auto b1 = static_cast<unsigned char>(s[i + 1]), b2 = static_cast<unsigned char>(s[i + 2]);
+            if ((b1 == 0x80 && b2 >= 0xAA && b2 <= 0xAE) || (b1 == 0x81 && b2 >= 0xA6 && b2 <= 0xA9)) {
+                i += 2;
+                continue;
+            }
+        }
+        out += s[i];
+    }
+    return out;
+}
+
 std::string Ellipsize(std::string_view s, size_t maxBytes)
 {
     if (s.size() <= maxBytes) return std::string(s);

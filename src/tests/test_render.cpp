@@ -3,6 +3,7 @@
 
 #include "check.h"
 #include "document.h"
+#include "text.h"
 #include "view.h"
 
 using namespace calcard;
@@ -35,6 +36,24 @@ TEST(HtmlEscapesEverything)
     CHECK_CONTAINS(html, "href=\"https://example.com/a?b=1&amp;c=\"");
     CHECK_CONTAINS(html, "Content-Security-Policy");
     CHECK_CONTAINS(html, "default-src 'none'");
+}
+
+TEST(BidiControlsAreRemoved)
+{
+    // U+202E (RLO) would show "invoice<RLO>fdp.exe" as "invoiceexe.pdf";
+    // U+2067 (RLI) is one of the isolates. RLM (U+200F) is harmless and stays.
+    const Document d = ParseDocument(
+        "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:invoice\xE2\x80\xAE" "fdp.exe\r\n"
+        "LOCATION:a\xE2\x81\xA7" "b\xE2\x80\x8F" "c\r\n"
+        "ATTACH:https://example.com/x\xE2\x80\xAE" "fdp.exe\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n");
+    for (const std::string& out : {RenderHtml(d, Env(), RenderOptions{}), RenderText(d, Env())}) {
+        CHECK_NOT_CONTAINS(out, "\xE2\x80\xAE");
+        CHECK_NOT_CONTAINS(out, "\xE2\x81\xA7");
+        CHECK_CONTAINS(out, "invoicefdp.exe");
+        CHECK_CONTAINS(out, "https://example.com/xfdp.exe");
+        CHECK_CONTAINS(out, "ab\xE2\x80\x8F" "c");
+    }
+    CHECK_EQ(StripBidiControls("\xE2\x80\xAA" "x\xE2\x81\xA9\xE2\x80\xA9" "y\xE2"), std::string("x\xE2\x80\xA9" "y\xE2"));
 }
 
 TEST(SafeHrefs)

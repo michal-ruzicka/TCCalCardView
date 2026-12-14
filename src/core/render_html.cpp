@@ -7,6 +7,7 @@
 // anything (the plugin sends the same policy as an HTTP header).
 
 #include "document.h"
+#include "text.h"
 #include "view.h"
 
 namespace calcard {
@@ -329,7 +330,7 @@ std::string RenderHtml(const Document& doc, const Environment& env, const Render
         out += "</details>\n";
     }
     out += "</main></body></html>\n";
-    return out;
+    return StripBidiControls(out);   // the page itself uses none
 }
 
 }  // namespace calcard

@@ -78,6 +78,13 @@ std::string Trim(std::string_view s);
 // is dropped (CRLF becomes LF), the others become a space.
 std::string SanitizeText(std::string_view utf8);
 
+// Removes the Unicode bidirectional embedding, override and isolate
+// controls (U+202A-U+202E, U+2066-U+2069) from UTF-8 text. In a viewer
+// they only serve to make text read other than it is stored, e.g. an
+// attachment "report<RLO>fdp.exe" shown as "reportexe.pdf". Right-to-left
+// scripts need none of them; the plain marks (LRM, RLM, ALM) stay.
+std::string StripBidiControls(std::string_view utf8);
+
 // Shortens UTF-8 text to at most `maxBytes` bytes without splitting a code
 // point; appends an ellipsis when shortened.
 std::string Ellipsize(std::string_view utf8, size_t maxBytes);
