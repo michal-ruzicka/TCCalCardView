@@ -3,16 +3,18 @@
 TCCalCardView shows calendar and contact files in Total Commander's Lister
 (`F3`) and Quick View (`Ctrl+Q`) as a clear, readable page instead of raw
 text: a meeting invitation with its time in your own time zone, who is
-invited and who has answered, a recurring series described in words, a
-contact card with its photo, an address book with an index.
+invited and who has answered, a recurring series in words and as a list
+of its dates, a contact card with its photo, an address book with an
+index, and the invitations and contact cards inside saved e-mails.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/invitation-dark.png">
   <img src="docs/invitation.png" alt="A meeting invitation: the time in the reader's time zone, the place with a map link, online meeting links, the description, eleven attendees grouped by role with their answers, three reminders and two attachments" width="560">
 </picture>
 
-*Version 1.0.0 is in development and has not yet been tested inside Total
-Commander; see [Known Limitations](#known-limitations).*
+*Version 1.0.0 is in development and has not been released yet; it has
+had only a first test inside Total Commander. See
+[Known Limitations](#known-limitations).*
 
 ## Why "TCCalCardView"
 
@@ -62,8 +64,14 @@ What is shown:
   and social profiles, birthday with age, anniversaries and other dates,
   related people, group members (linked to their cards when in the same
   file), notes, and everything else under *Details*.
+- **E-mails:** the sender, recipients, date and subject of the message,
+  and which of its parts the cards come from.
+- **Dates and times** in ISO 8601 by default, `Tue 2027-03-16 14:00 +01:00`,
+  which reads the same in every language; English or your Windows format
+  on request (see [Configuration](#configuration)).
 - Texts in any language: UTF-8, UTF-16 and the 8-bit code pages of old
-  files (`CHARSET=windows-1250`, quoted-printable, ...).
+  files and mails (`CHARSET=windows-1250`, quoted-printable, encoded
+  e-mail headers, ...).
 
 The [`examples`](examples/README.md) folder holds a sample file for every
 format and feature, all of it made up: open them with `F3` to see what the
@@ -130,7 +138,8 @@ The recommended way is the **Total Commander auto-installer:**
 2. In Total Commander, **navigate to the ZIP** file and press **Enter**.
 3. TC detects the bundled `pluginst.inf` and asks whether to install the
    plugin — **confirm**.
-4. Press **F3** or **Ctrl+Q** on an `.ics` or `.vcf` file to verify.
+4. Press **F3** or **Ctrl+Q** on an `.ics`, `.vcf` or `.eml` file to
+   verify (the [`examples`](examples/README.md) folder has one of each).
 
 If you prefer to install manually, unzip the archive into a persistent
 folder (for example `C:\Tools\TCCalCardView\`) and add `TCCalCardView.wlx`
@@ -198,10 +207,11 @@ another file in the panel shows it in the same Lister window.
 - **Copy** (`Ctrl+C`) and **Select all** (`Ctrl+A`) work on the page;
   **Find** (`F7`, `F3` for the next match) highlights the matches;
   **Print** prints the page.
-- **Thumbnails:** in Total Commander's thumbnail view, a vCard shows its
-  contact's photo or company logo.
+- **Thumbnails:** in Total Commander's thumbnail view, a vCard (or an
+  e-mail carrying one) shows its contact's photo or company logo.
 - A file that contains no event, task or contact (or is not one of these
-  formats at all) is left to the next Lister plugin or Lister's own viewer.
+  formats at all), including every e-mail without an invitation or a
+  contact card, is left to the next Lister plugin or Lister's own viewer.
 
 ## Configuration
 
@@ -245,7 +255,10 @@ treats them as untrusted.
   inside the plugin. Downloads, pop-up windows and other protocols are
   refused.
 - **The parser is the plugin's own**, written for untrusted input with hard
-  limits on nesting and size, and tested with sanitizers and a fuzzer.
+  limits on nesting and size, and tested with sanitizers and a fuzzer. Of
+  an e-mail it decodes only the headers it shows and the calendar and
+  contact parts; the message text, its HTML and other attachments are
+  never decoded.
 
 What lies outside the plugin: the WebView2 Runtime is updated by Windows
 (like Edge), and Windows' diagnostic-data settings apply to it as to any
@@ -253,13 +266,16 @@ Microsoft component.
 
 ## Known Limitations
 
-- Version 1.0.0 has been built and its core tested on Linux, but the plugin
-  has not yet run inside Total Commander on Windows.
+- Version 1.0.0 has had only a first test inside Total Commander; its core
+  is tested on Linux with sanitizers and a fuzzer.
 - Recurring series list their first 30 dates. Rules that repeat more often
   than daily (`FREQ=HOURLY` and finer) and rules with more than four
   `RRULE`/`EXRULE` lines are only described in words.
 - Attachments are listed, not opened; pictures behind URLs are not loaded
   (by design, see above).
+- `MaxFileSizeMB` (32 MB by default) applies to a whole `.eml`, so an
+  invitation in a message with large attachments is left to Lister unless
+  the limit is raised.
 - Of an e-mail, only the headers and the calendar and contact parts are
   shown, not the text of the message. Outlook's `.msg` files and its
   `winmail.dat` (TNEF) attachments, LDIF, jCard/jCal and other formats are

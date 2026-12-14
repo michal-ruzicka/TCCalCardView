@@ -1,7 +1,7 @@
 [plugininstall]
 type=wlx
 file=TCCalCardView.wlx
-description=Shows calendar invitations, events, tasks and contacts (iCalendar .ics, vCalendar .vcs, vCard .vcf, and e-mails .eml that carry them) as a clear, readable page in Lister and Quick View: times in your own time zone, attendees and their answers, recurrence in words, contact cards with photos. Parses the files itself and renders them with the WebView2 runtime, with no script and no network access.
+description=Shows calendar invitations, events, tasks and contacts (iCalendar .ics, vCalendar .vcs, vCard .vcf, and e-mails .eml that carry them) as a clear, readable page in Lister and Quick View: times in your own time zone, attendees and their answers, recurring series with their dates, contact cards with photos. Parses the files itself and renders them with the WebView2 runtime, with no script and no network access.
 defaultdir=TCCalCardView
 version=1.0.0-devel
 release-date=2026-12-14

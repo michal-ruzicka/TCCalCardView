@@ -463,11 +463,12 @@ so Total Commander tries the next plugin. The page view lives in
 
 ### Known limitations
 
-- **Not tested on Windows yet in this version.** The plugin is compiled and
-  linked for both bitnesses with llvm-mingw on Linux; it has not run inside
-  Total Commander. Points to check first: `ExecuteScript` with script
-  disabled (scrolling with the keyboard, *Copy*), find (`F7`), printing,
-  dark mode switching (`lc_newparams`), thumbnails.
+- **Only briefly tested on Windows.** The plugin builds with MSVC and has
+  had a first test inside Total Commander; development happens on Linux,
+  where it is compiled and linked with llvm-mingw. Points to check first
+  on Windows: `ExecuteScript` with script disabled (scrolling with the
+  keyboard, *Copy*), find (`F7`), printing, dark mode switching
+  (`lc_newparams`), thumbnails, `.eml` files.
 - Rules more frequent than daily are described, not expanded. The dates
   of a series are listed in the event's own zone and shown in the viewer's;
   RDATE periods count by their start.
