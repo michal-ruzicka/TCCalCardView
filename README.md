@@ -6,6 +6,11 @@ text: a meeting invitation with its time in your own time zone, who is
 invited and who has answered, a recurring series described in words, a
 contact card with its photo, an address book with an index.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/invitation-dark.png">
+  <img src="docs/invitation.png" alt="A meeting invitation: the time in the reader's time zone, the place with a map link, online meeting links, the description, eleven attendees grouped by role with their answers, three reminders and two attachments" width="560">
+</picture>
+
 *Version 0.1.0 is in development and has not yet been tested inside Total
 Commander; see [Known Limitations](#known-limitations).*
 
@@ -56,6 +61,50 @@ What is shown:
 The [`examples`](examples/README.md) folder holds a sample file for every
 format and feature, all of it made up: open them with `F3` to see what the
 plugin does.
+
+## What It Looks Like
+
+The page follows Total Commander's dark mode (or Windows', or a fixed theme;
+see [Configuration](#configuration)). Every picture here shows one of the
+[example files](examples/README.md), which you can open yourself.
+
+A reply to an invitation, with the attendee's answer and comment:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/reply-dark.png">
+  <img src="docs/reply.png" alt="A reply: Bob Sample accepted, with his comment; the time is shown in the reader's zone and in UTC" width="560">
+</picture>
+
+A recurring series, described in words, with an added and two cancelled
+occurrences, and a single occurrence that was moved:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/recurrence-dark.png">
+  <img src="docs/recurrence.png" alt="Recurring events: a weekly stand-up with its exceptions, a moved occurrence, a lunch break every weekday" width="560">
+</picture>
+
+A task with its due date, progress, assignee and reminder:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tasks-dark.png">
+  <img src="docs/tasks.png" alt="A task in progress: due date, start, 40 % progress, organizer, assignee and a reminder one day before it is due" width="560">
+</picture>
+
+A contact card as Apple Contacts exports it, with photo, custom labels,
+messaging and social profiles, dates and related people:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/contact-dark.png">
+  <img src="docs/contact.png" alt="A contact card: photo, title and organization, nicknames, phonetic name, five phones, three e-mails, two addresses, websites, messaging and social profiles, birthday with age, custom dates, related people and notes" width="560">
+</picture>
+
+An address book: an index of all contacts, then a card for each; contacts
+without a photo show their initials:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/address-book-dark.png">
+  <img src="docs/address-book.png" alt="An address book of twelve contacts: an index of names, then the first two cards with initials instead of photos" width="560">
+</picture>
 
 ## Installation
 

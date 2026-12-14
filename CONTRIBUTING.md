@@ -38,6 +38,7 @@ clang or gcc, which is the quickest way to work on it; see
 | `.github/` | GitHub Actions CI workflow (`workflows/build.yml`), Dependabot configuration |
 | `build\` | CMake out-of-source build trees (gitignored) |
 | `dist\` | Released ZIP bundles (gitignored) |
+| `docs\` | Screenshots in the README, light and dark (regenerate with `src/tools/make_screenshots.sh`) |
 | `examples\` | Sample files of every supported format and feature, all fictional; also test input (see [`examples/README.md`](examples/README.md)) |
 | `src\core\` | The portable core: content-line parser, charsets, dates and time zones, the vCard and calendar models, the view model and the HTML and text renderers. Standard C++17 only |
 | `src\plugin\` | The Windows Lister plugin: exports, WebView2 host, Windows time zones and settings |
@@ -363,6 +364,23 @@ Everything in the examples must be invented: RFC 2606 domains
 names and places; pictures come from `src/tools/make_example_images.py`.
 Keep the files' bytes intact (CRLF line ends, windows-1250, UTF-16):
 `.gitattributes` stops Git from converting them, but an editor may not.
+
+### Screenshots
+
+The pictures in the README are example files rendered by `calcardrender`
+and photographed by headless Chromium, the engine WebView2 is built on, in
+the light and the dark theme. After a change to what the page looks like,
+regenerate them on Linux (with `chromium` installed) and commit them along
+with the change:
+
+```sh
+src/tools/make_screenshots.sh build/linux/calcardrender chromium
+```
+
+The script fixes the viewer's time zone and the current date, so the
+pictures do not depend on where or when they are taken. It sets the height
+of each picture to end between two cards; check them after a change of the
+layout.
 
 ## Architecture
 

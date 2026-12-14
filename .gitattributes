@@ -3,6 +3,9 @@
 # git still stores LF internally; the eol=crlf applies on checkout.
 * text=auto eol=crlf
 
+# Shell scripts run on Linux (src/tools): a CR would break them.
+*.sh text eol=lf
+
 # The example files are test input whose exact bytes matter: line endings,
 # legacy 8-bit charsets and UTF-16. Git must never convert them.
 examples/**/*.ics -text
