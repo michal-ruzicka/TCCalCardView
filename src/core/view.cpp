@@ -183,6 +183,14 @@ std::string Fdatetime(const Environment& env, const CivilTime& t)
     return Fdate(env, t) + (env.iso ? " " : ", ") + Ftime(env, t);
 }
 
+// The en dash of a range: closed up between single terms ("14:00–15:30"),
+// spaced when the ends have several words ("Mon 2027-05-17 – Wed 2027-05-19").
+std::string RangeDash(const std::string& start, const std::string& end)
+{
+    const bool spaced = start.find(' ') != std::string::npos || end.find(' ') != std::string::npos;
+    return spaced ? " \xE2\x80\x93 " : "\xE2\x80\x93";
+}
+
 bool SameDay(const CivilTime& a, const CivilTime& b) { return a.year == b.year && a.month == b.month && a.day == b.day; }
 
 std::string ZoneLabel(const ResolvedTime& r)
@@ -243,7 +251,8 @@ TimeText RangeText(const DateTime& start, const DateTime& endIn, const Duration&
         } else {
             CivilTime e;
             CivilFromDays(lastDay, e.year, e.month, e.day);
-            out.primary = Fdate(env, rs.wall) + " \xE2\x80\x93 " + Fdate(env, e) + " (" + std::to_string(lastDay - firstDay + 1) + " days)";
+            const std::string from = Fdate(env, rs.wall), to = Fdate(env, e);
+            out.primary = from + RangeDash(from, to) + to + " (" + std::to_string(lastDay - firstDay + 1) + " days)";
         }
         return out;
     }
@@ -264,7 +273,9 @@ TimeText RangeText(const DateTime& start, const DateTime& endIn, const Duration&
     std::string text = Fdatetime(env, s);
     if (lengthSeconds > 0) {
         const CivilTime e = FromEpoch(ToEpoch(s) + lengthSeconds);
-        text += " \xE2\x80\x93 " + (SameDay(s, e) ? Ftime(env, e) : Fdatetime(env, e));
+        // On one day the dash joins two times; otherwise two date-times.
+        text += SameDay(s, e) ? RangeDash(Ftime(env, s), Ftime(env, e)) + Ftime(env, e)
+                              : RangeDash(text, Fdatetime(env, e)) + Fdatetime(env, e);
         if (env.iso) text += suffix;
         text += " (" + DurationText(lengthSeconds) + ")";
         if (!env.iso) text += suffix;
@@ -277,7 +288,8 @@ TimeText RangeText(const DateTime& start, const DateTime& endIn, const Duration&
             std::string orig = Fdatetime(env, rs.wall);
             if (lengthSeconds > 0) {
                 const CivilTime e = FromEpoch(ToEpoch(rs.wall) + lengthSeconds);
-                orig += " \xE2\x80\x93 " + (SameDay(rs.wall, e) ? Ftime(env, e) : Fdatetime(env, e));
+                orig += SameDay(rs.wall, e) ? RangeDash(Ftime(env, rs.wall), Ftime(env, e)) + Ftime(env, e)
+                                            : RangeDash(orig, Fdatetime(env, e)) + Fdatetime(env, e);
             }
             out.secondary = orig + ZoneSuffix(env, rs, rs.wall, false);
         }

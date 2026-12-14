@@ -88,7 +88,7 @@ TEST(ExampleInvitation)
     CHECK_EQ(d.calendars.at(0).items.at(0).alarms.size(), size_t(3));
     const std::string text = RenderText(d, Env());
     CHECK_CONTAINS(text, "*** Invitation");
-    CHECK_CONTAINS(text, "Tue, 16 Mar 2027, 14:00 \xE2\x80\x93 15:30 (1 h 30 min)");
+    CHECK_CONTAINS(text, "Tue, 16 Mar 2027, 14:00\xE2\x80\x93" "15:30 (1 h 30 min)");
     CHECK_CONTAINS(text, "C:\\Projects\\Lighthouse");
     CHECK_CONTAINS(text, "agenda.txt  (text/plain, 64 bytes, embedded in the file)");
 }
@@ -165,8 +165,8 @@ TEST(ExamplesInIsoDates)
     Environment env = Env();
     IsoDates(env);
     const std::string reply = RenderText(Load("icalendar/02-invitation-reply.ics"), env);
-    CHECK_CONTAINS(reply, "When:      Tue 2027-03-16 14:00 \xE2\x80\x93 15:30 (1 h 30 min)\n");
-    CHECK_CONTAINS(reply, "Tue 2027-03-16 13:00 \xE2\x80\x93 14:30 +00:00\n");
+    CHECK_CONTAINS(reply, "When:      Tue 2027-03-16 14:00\xE2\x80\x93" "15:30 (1 h 30 min)\n");
+    CHECK_CONTAINS(reply, "Tue 2027-03-16 13:00\xE2\x80\x93" "14:30 +00:00\n");
     const std::string series = RenderText(Load("icalendar/08-recurring-series.ics"), env);
     CHECK_CONTAINS(series, "until Fri 2027-12-31");
     CHECK_CONTAINS(series, "Wed 2027-01-13 09:15  \xE2\x86\x92 moved to Tue 2027-01-12 11:00\n");

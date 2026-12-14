@@ -75,8 +75,8 @@ TEST(InvitationView)
     CHECK_EQ(v.banners.size(), size_t(1));
     CHECK_EQ(v.banners[0].text, std::string("Updated invitation"));
     const std::string text = RenderText(d, Env());
-    CHECK_CONTAINS(text, "Mon, 1 Mar 2027, 10:00 \xE2\x80\x93 11:00 (1 h)");
-    CHECK_CONTAINS(text, "09:00 \xE2\x80\x93 10:00 UTC");
+    CHECK_CONTAINS(text, "Mon, 1 Mar 2027, 10:00\xE2\x80\x93" "11:00 (1 h)");
+    CHECK_CONTAINS(text, "09:00\xE2\x80\x93" "10:00 UTC");
     CHECK_CONTAINS(text, "Attendees (2) - 1 accepted, 1 no answer yet");
 }
 
