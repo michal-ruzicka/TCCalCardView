@@ -18,6 +18,8 @@ src/core/      portable C++17 core: no Win32, no third-party code
   vcard.* icalendar.*  format models built from the component tree
   document.*     entry point: bytes -> Document -> RenderHtml / RenderText
   view.*         presentation model shared by both renderers
+src/plugin/    the Windows Lister plugin: exports (TCCalCardView.cpp),
+               WebView2 host (webview.cpp), Windows Environment + INI (winutil.cpp)
 src/tests/     own minimal test harness (check.h), unit tests, example tests,
                libFuzzer target fuzz_document.cpp
 src/tools/     calcardrender (CLI renderer), generator scripts
@@ -36,8 +38,31 @@ Fuzz after any parser change (clang only):
 `cmake -S src -B build/fuzz -DCMAKE_CXX_COMPILER=clang++ -DTCCV_FUZZ=ON`,
 then run `build/fuzz/fuzz_document` on a corpus copied from `examples/`.
 
+## Windows build
+
+`build.cmd` (MSVC, both bitnesses, runs ctest, packages `dist\*.zip`). The
+WebView2 SDK comes from NuGet at configure time, pinned by SHA-256 in
+`src/CMakeLists.txt`; `WebView2LoaderStatic.lib` is MSVC-only, so other
+toolchains link `WebView2Loader.dll.lib` (development only). On Linux the
+plugin can be compile- and link-checked with llvm-mingw
+(`~/agent-workspace/toolchains/llvm-mingw-*`) through CMake with a Windows
+toolchain file; MinGW lacks `EventToken.h` (a one-line stub defining
+`EventRegistrationToken` is enough). Wine does not run on this VM.
+
 ## Rules worth keeping
 
+- **WebView2 stays offline** (the user's requirement): the environment is
+  created with `--host-resolver-rules="MAP * ~NOTFOUND"` and a dead
+  `--proxy-server`, background networking off, SmartScreen
+  (`IsReputationCheckingRequired`), extensions, SSO and crash upload off.
+  The page is served from memory under `https://tccalcardview.invalid/`;
+  everything else gets 403. Never add anything that fetches.
+- Use newer WebView2 interfaces only through QueryInterface, so old runtimes
+  keep working (`TargetCompatibleBrowserVersion` is the first GA, 86).
+- Lister constants: `lcp_fitlargeronly` = 32, `lcp_center` = 64,
+  `lcp_darkmode` = 128 (checked against Double Commander's wlxplugin.pas;
+  TCOfficeView's listplug.h has the first two wrong).
+- The name is TCCalCardView ("TCPimView" was dropped: it reads as "TCP").
 - **Untrusted input, in TC's process.** Every limit lives in `ParseOptions`
   (depth, property count, warnings). Never add recursion over input depth
   or a quadratic loop over input size.

@@ -1,0 +1,18 @@
+; SPDX-License-Identifier: Apache-2.0
+; Copyright 2026 Michal Růžička <ruzicka.mich@gmail.com>
+
+EXPORTS
+    ListLoad
+    ListLoadW
+    ListLoadNext
+    ListLoadNextW
+    ListCloseWindow
+    ListGetDetectString
+    ListSearchText
+    ListSearchTextW
+    ListSendCommand
+    ListPrint
+    ListPrintW
+    ListSetDefaultParams
+    ListGetPreviewBitmap
+    ListGetPreviewBitmapW

@@ -71,3 +71,83 @@ if(TCCV_FUZZ)
     target_compile_options(calcardcore PRIVATE -fsanitize=fuzzer-no-link,address,undefined)
     target_link_options(fuzz_document PRIVATE -fsanitize=fuzzer,address,undefined)
 endif()
+
+# ---------------------------------------------------------------------------
+# Windows: the Lister plugin, TCCalCardView.wlx (32-bit) / .wlx64 (64-bit).
+# ---------------------------------------------------------------------------
+if(WIN32)
+    # Version: version= in pluginst.inf is the single source of truth; it
+    # becomes version.h (for the VERSIONINFO resource) at configure time.
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS pluginst.inf)
+    file(STRINGS pluginst.inf _version_line REGEX "^version=")
+    if(NOT _version_line MATCHES "^version=(([0-9]+)\\.([0-9]+)\\.([0-9]+)(-[0-9A-Za-z.]+)?)[\r]*$")
+        message(FATAL_ERROR "pluginst.inf: no version=MAJOR.MINOR.PATCH[-suffix] line")
+    endif()
+    set(TCCV_VERSION "${CMAKE_MATCH_1}")
+    set(TCCV_VER_MAJOR ${CMAKE_MATCH_2})
+    set(TCCV_VER_MINOR ${CMAKE_MATCH_3})
+    set(TCCV_VER_PATCH ${CMAKE_MATCH_4})
+
+    # WebView2 SDK (headers and the static loader library) from its NuGet
+    # package, pinned by SHA-256. Nothing of it is installed on users'
+    # machines: the loader is linked into the plugin and starts the WebView2
+    # Runtime that Windows provides. NuGet publishes a SHA-512 of the package
+    # as well (catalog entry, "packageHash"); it was checked when the pin was
+    # set. For an offline build, put the .nupkg into the build folder first.
+    set(TCCV_WEBVIEW2_VERSION "1.0.4370.26")
+    set(TCCV_WEBVIEW2_SHA256 "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4")
+    set(_wv2_pkg "${CMAKE_BINARY_DIR}/microsoft.web.webview2.${TCCV_WEBVIEW2_VERSION}.nupkg")
+    set(_wv2_dir "${CMAKE_BINARY_DIR}/webview2-${TCCV_WEBVIEW2_VERSION}")
+    if(NOT EXISTS "${_wv2_pkg}")
+        file(DOWNLOAD
+            "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/${TCCV_WEBVIEW2_VERSION}/microsoft.web.webview2.${TCCV_WEBVIEW2_VERSION}.nupkg"
+            "${_wv2_pkg}" EXPECTED_HASH SHA256=${TCCV_WEBVIEW2_SHA256} TLS_VERIFY ON STATUS _wv2_status)
+        list(GET _wv2_status 0 _wv2_code)
+        if(NOT _wv2_code EQUAL 0)
+            file(REMOVE "${_wv2_pkg}")
+            message(FATAL_ERROR "WebView2 SDK download failed: ${_wv2_status}")
+        endif()
+    endif()
+    file(SHA256 "${_wv2_pkg}" _wv2_actual)
+    if(NOT _wv2_actual STREQUAL TCCV_WEBVIEW2_SHA256)
+        message(FATAL_ERROR "${_wv2_pkg} has SHA-256 ${_wv2_actual}, expected ${TCCV_WEBVIEW2_SHA256}")
+    endif()
+    if(NOT EXISTS "${_wv2_dir}/build/native/include/WebView2.h")
+        file(ARCHIVE_EXTRACT INPUT "${_wv2_pkg}" DESTINATION "${_wv2_dir}" PATTERNS "build/native/*")
+    endif()
+    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+        set(TCCV_SUFFIX ".wlx64")
+        set(_wv2_arch x64)
+    else()
+        set(TCCV_SUFFIX ".wlx")
+        set(_wv2_arch x86)
+    endif()
+
+    add_library(TCCalCardView SHARED
+        plugin/TCCalCardView.cpp
+        plugin/webview.cpp
+        plugin/winutil.cpp
+        plugin/TCCalCardView.def
+        plugin/TCCalCardView.rc   # VERSIONINFO
+    )
+    set_target_properties(TCCalCardView PROPERTIES SUFFIX "${TCCV_SUFFIX}" PREFIX "")
+    set(TCCV_FILE_NAME "TCCalCardView${TCCV_SUFFIX}")
+    configure_file(plugin/version.h.in version.h @ONLY)
+    target_include_directories(TCCalCardView PRIVATE
+        ${CMAKE_CURRENT_BINARY_DIR}
+        "${_wv2_dir}/build/native/include")
+    # Windows 10 is the oldest system the WebView2 Runtime supports.
+    target_compile_definitions(TCCalCardView PRIVATE _WIN32_WINNT=0x0A00 UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+    # The static loader is an MSVC library. Other toolchains (llvm-mingw, for
+    # a compile check on Linux) link the import library instead, and the
+    # result then needs WebView2Loader.dll next to it: development use only.
+    if(MSVC)
+        set(_wv2_loader "${_wv2_dir}/build/native/${_wv2_arch}/WebView2LoaderStatic.lib")
+    else()
+        set(_wv2_loader "${_wv2_dir}/build/native/${_wv2_arch}/WebView2Loader.dll.lib")
+    endif()
+    target_link_libraries(TCCalCardView PRIVATE
+        calcardcore
+        "${_wv2_loader}"
+        user32 gdi32 ole32 oleaut32 shell32 shlwapi windowscodecs advapi32 version uuid)
+endif()
