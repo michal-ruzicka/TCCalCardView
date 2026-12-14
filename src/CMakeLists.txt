@@ -58,3 +58,13 @@ add_test(NAME calcardtests COMMAND calcardtests)
 
 add_executable(calcardrender tools/calcardrender.cpp)
 target_link_libraries(calcardrender PRIVATE calcardcore)
+
+# libFuzzer target (clang only): cmake -DTCCV_FUZZ=ON -DCMAKE_CXX_COMPILER=clang++
+option(TCCV_FUZZ "Build the libFuzzer target fuzz_document (clang)" OFF)
+if(TCCV_FUZZ)
+    add_executable(fuzz_document tests/fuzz_document.cpp)
+    target_link_libraries(fuzz_document PRIVATE calcardcore)
+    target_compile_options(fuzz_document PRIVATE -fsanitize=fuzzer,address,undefined)
+    target_compile_options(calcardcore PRIVATE -fsanitize=fuzzer-no-link,address,undefined)
+    target_link_options(fuzz_document PRIVATE -fsanitize=fuzzer,address,undefined)
+endif()
