@@ -12,14 +12,13 @@ index, and the invitations and contact cards inside saved e-mails.
   <img src="docs/invitation.png" alt="A meeting invitation: the time in the reader's time zone, the place with a map link, online meeting links, the description, eleven attendees grouped by role with their answers, three reminders and two attachments" width="560">
 </picture>
 
-*Version 1.0.0 is in development and has not been released yet; it has
-had only a first test inside Total Commander. See
-[Known Limitations](#known-limitations).*
+## Why “TCCalCardView“
 
-## Why "TCCalCardView"
-
-- **TC** — like its siblings TCOfficeView, TCNewPlus and TCResticBrowser, the
-  name starts with the host it plugs into: Total Commander.
+- **TC** — like its siblings
+  [TCOfficeView](https://github.com/michal-ruzicka/TCOfficeView),
+  [TCNewPlus](https://github.com/michal-ruzicka/TCNewPlus) and
+  [TCResticBrowser](https://github.com/michal-ruzicka/TCResticBrowser),
+  the name starts with the host it plugs into: Total Commander.
 - **Cal** — calendars: iCalendar and vCalendar files with their events,
   invitations, tasks, journal entries and free/busy information.
 - **Card** — vCards: contacts, alone or as a whole address book.
@@ -30,8 +29,6 @@ The two halves name the two families of files the plugin reads, which
 belong together: vCard and vCalendar were created side by side in the 1990s
 by the versit consortium, and iCalendar grew out of vCalendar. A name after
 one of them alone (`TCICalView`, `TCVCardView`) would leave the other out.
-An earlier working name, TCPimView (after *personal information
-management*), was dropped because "TCPimView" reads as "TCP" at a glance.
 
 ## Supported Formats
 
@@ -39,7 +36,7 @@ management*), was dropped because "TCPimView" reads as "TCP" at a glance.
 |---|---|---|
 | `.ics`, `.ical`, `.icalendar` | iCalendar 2.0 (RFC 5545), with invitations, replies and cancellations (RFC 5546) and the RFC 7986 additions | E-mail invitations, calendar exports and subscriptions (Outlook, Google, Apple, Thunderbird) |
 | `.ifb` | iCalendar free/busy | Free/busy publishing |
-| `.vcs` | vCalendar 1.0 | Older phones, Outlook's "vCalendar format" |
+| `.vcs` | vCalendar 1.0 | Older phones, Outlook's “vCalendar format” |
 | `.vcf`, `.vcard` | vCard 2.1, 3.0 (RFC 2426) and 4.0 (RFC 6350, with RFC 6474 and RFC 9554) | Contact exports, e-mail attachments, phones |
 | `.eml`, `.emlx` | E-mail messages (RFC 5322 / MIME) that carry any of the above | Invitations and contact cards saved from Thunderbird, Outlook and other mail programs; `.emlx` is how Apple Mail stores messages |
 
@@ -165,7 +162,7 @@ installations), Microsoft offers the
 [Evergreen Runtime installer](https://developer.microsoft.com/microsoft-edge/webview2/).
 
 **The plugin installs nothing.** Building it uses Microsoft's *WebView2
-SDK*: headers and a small "loader" library, taken from NuGet (the package
+SDK*: headers and a small “loader” library, taken from NuGet (the package
 repository for .NET and C++ libraries), pinned by checksum. The loader is
 compiled into `TCCalCardView.wlx` / `.wlx64`; there is no extra DLL. At run
 time it finds the WebView2 Runtime already on the system and starts its
@@ -271,8 +268,6 @@ Microsoft component.
 
 ## Known Limitations
 
-- Version 1.0.0 has had only a first test inside Total Commander; its core
-  is tested on Linux with sanitizers and a fuzzer.
 - Recurring series list their first 30 dates. Rules that repeat more often
   than daily (`FREQ=HOURLY` and finer) and rules with more than four
   `RRULE`/`EXRULE` lines are only described in words.
@@ -285,7 +280,7 @@ Microsoft component.
   shown, not the text of the message. Outlook's `.msg` files and its
   `winmail.dat` (TNEF) attachments (a proprietary binary format), mailbox
   files (`.mbox`), LDIF, jCard/jCal and other formats are not read.
-- Find cannot tell Lister "not found" in the page view.
+- Find cannot tell Lister “not found” in the page view.
 
 ## For Developers
 

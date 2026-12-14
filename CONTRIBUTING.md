@@ -111,8 +111,8 @@ Four independent sources of non-determinism are eliminated:
 | Absolute source paths in debug info | Compiler flag `/pathmap:<src-dir>=./` strips the machine-local prefix |
 | File modification times in ZIP entries | Normalized to `release-date=` read from `src\pluginst.inf` |
 
-Four additional parameters are pinned so that "same source" also means "same
-compiler output":
+Four additional parameters are pinned so that “same source” also means “same
+compiler output”:
 
 | Parameter | Pinned to | Files that must match |
 |---|---|---|
@@ -464,18 +464,12 @@ so Total Commander tries the next plugin. The page view lives in
 
 ### Known limitations
 
-- **Only briefly tested on Windows.** The plugin builds with MSVC and has
-  had a first test inside Total Commander; development happens on Linux,
-  where it is compiled and linked with llvm-mingw. Points to check first
-  on Windows: `ExecuteScript` with script disabled (scrolling with the
-  keyboard, *Copy*), find (`F7`), printing, dark mode switching
-  (`lc_newparams`), thumbnails, `.eml` and `.emlx` files.
 - Rules more frequent than daily are described, not expanded. The dates
   of a series are listed in the event's own zone and shown in the viewer's;
   RDATE periods count by their start.
 - Pictures behind URLs are never loaded (only embedded ones are shown), and
   `ATTACH`ments are listed, not opened.
-- Search (`F7`, `F3`) cannot report "not found" on the page view: WebView2
+- Search (`F7`, `F3`) cannot report “not found” on the page view: WebView2
   searches asynchronously, after Lister has asked for an answer.
 
 ## Diagnostics
@@ -556,8 +550,8 @@ developer's machine.
    link references at its end: `[Unreleased]` compares `vX.Y.Z...HEAD`,
    `[vX.Y.Z]` compares with the previous tag or, for the first release,
    points at `releases/tag/vX.Y.Z`), in a final
-   "Bump plugin version to vX.Y.Z" commit. Before the first release, the
-   same commit also drops the "in development" note under the README's
+   “Bump plugin version to vX.Y.Z” commit. Before the first release, the
+   same commit also drops the “in development” note under the README's
    first picture and rewords the testing status in both *Known
    Limitations* sections (README and this file). Development after a
    release continues as `X.Y.Z-devel` of the next version.
