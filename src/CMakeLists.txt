@@ -31,6 +31,7 @@ endif()
 add_library(calcardcore STATIC
     core/text.cpp
     core/contentline.cpp
+    core/datetime.cpp
 )
 target_include_directories(calcardcore PUBLIC core)
 
