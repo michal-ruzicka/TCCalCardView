@@ -720,6 +720,29 @@ void AddLabeled(std::vector<Field>& fields, const std::vector<Labeled>& items, c
     }
 }
 
+std::string PartialDateText(const PartialDate& d, const Environment& env, bool withAge);
+
+// Custom dates (X-ABDATE) arrive normalized as YYYY-MM-DD or --MM-DD; they
+// are shown like the birthday. Anything else is shown as it is.
+std::string CustomDateText(const std::string& v, const Environment& env)
+{
+    auto digits = [&v](size_t at, size_t n) {
+        int r = 0;
+        for (size_t i = at; i < at + n; ++i) {
+            if (i >= v.size() || !std::isdigit(static_cast<unsigned char>(v[i]))) return -1;
+            r = r * 10 + (v[i] - '0');
+        }
+        return r;
+    };
+    PartialDate d;
+    if (v.size() == 10 && v[4] == '-' && v[7] == '-') d.year = digits(0, 4), d.month = digits(5, 2), d.day = digits(8, 2);
+    else if (v.size() == 7 && v[0] == '-' && v[1] == '-' && v[4] == '-') d.month = digits(2, 2), d.day = digits(5, 2);
+    else return v;
+    if (d.year < 0 || d.month < 1 || d.month > 12 || d.day < 1 || d.day > 31) return v;
+    d.valid = true;
+    return PartialDateText(d, env, false);
+}
+
 std::string PartialDateText(const PartialDate& d, const Environment& env, bool withAge)
 {
     if (!d.valid) return "";
@@ -867,7 +890,8 @@ Card ContactCard(const Contact& c, const Environment& env, size_t index, const U
     if (c.anniversary.valid) f.push_back(TextField("Anniversary", PartialDateText(c.anniversary, env, false)));
     if (c.deathDate.valid) f.push_back(TextField("Died", PartialDateText(c.deathDate, env, false)));
     if (!c.deathPlace.empty()) f.push_back(TextField("Place of death", c.deathPlace));
-    for (const auto& d : c.dates) f.push_back(TextField(d.label.empty() ? "Date" : Capitalize(d.label), d.value));
+    for (const auto& d : c.dates)
+        f.push_back(TextField(d.label.empty() ? "Date" : Capitalize(d.label), CustomDateText(d.value, env)));
     if (!c.gender.empty()) f.push_back(TextField("Gender", c.gender));
     if (!c.pronouns.empty()) f.push_back(TextField("Pronouns", c.pronouns));
     for (const auto& r : c.related) {

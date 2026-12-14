@@ -129,6 +129,7 @@ TEST(ExampleVCardVersions)
     const Document c3 = Load("vcard/02-vcard-3.0.vcf");
     CHECK_EQ(c3.contacts.size(), size_t(3));
     CHECK_EQ(c3.contacts.at(0).phones.at(4).label, std::string("Holiday cottage"));
+    CHECK_CONTAINS(RenderText(c3, Env()), "Joined the company: Sun, 1 Sep 2019");
     CHECK(c3.contacts.at(1).logo.mime == "image/png");
     const Document c4 = Load("vcard/03-vcard-4.0.vcf");
     CHECK_EQ(c4.contacts.size(), size_t(5));
