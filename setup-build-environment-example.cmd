@@ -32,8 +32,8 @@ REM Visual Studio Build Tools release: the fixed-version bootstrapper and its
 REM SHA-256, the same as VS_BUILDTOOLS_URL / VS_BUILDTOOLS_SHA256 in
 REM .github\workflows\build.yml. Keep the two files in step.
 REM ---------------------------------------------------------------------------
-set VS_BUILDTOOLS_URL=https://download.visualstudio.microsoft.com/download/pr/4aa37a90-1dc9-4507-9e7b-49134341b6c4/5e7c32e82c89b3d69a2c818f3b06679909729b05e94609e3367bbb554d627f55/vs_BuildTools.exe
-set VS_BUILDTOOLS_SHA256=5e7c32e82c89b3d69a2c818f3b06679909729b05e94609e3367bbb554d627f55
+set VS_BUILDTOOLS_URL=https://download.visualstudio.microsoft.com/download/pr/a8fa9394-7596-49c5-908a-a6fb08c46678/ef7d69668e9311cc48c2e53cc945bfef00a257a2d496d512adb000be9ba2d327/vs_BuildTools.exe
+set VS_BUILDTOOLS_SHA256=ef7d69668e9311cc48c2e53cc945bfef00a257a2d496d512adb000be9ba2d327
 
 REM GitHub archives a branch as <repo>-<branch>/ inside the ZIP, with every
 REM "/" in the branch name replaced by "-".
