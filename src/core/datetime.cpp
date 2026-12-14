@@ -450,15 +450,33 @@ std::string DefaultFormatTime(int h, int m, int s)
 
 std::string IsoFormatDate(int y, int m, int d)
 {
+    static const char* kWd[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+    if (m < 1 || m > 12 || d < 1 || d > 31) return "?";
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%s %04d-%02d-%02d", kWd[Weekday(y, m, d)], y, m, d);
+    return buf;
+}
+
+std::string IsoFormatTime(int h, int m, int s)
+{
     char buf[16];
-    std::snprintf(buf, sizeof buf, "%04d-%02d-%02d", y, m, d);
+    std::snprintf(buf, sizeof buf, "%02d:%02d:%02d", h, m, s);
+    return buf;
+}
+
+std::string IsoOffset(int64_t seconds)
+{
+    const char sign = seconds < 0 ? '-' : '+';
+    const int64_t a = seconds < 0 ? -seconds : seconds;
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "%c%02d:%02d", sign, static_cast<int>(a / 3600 % 100), static_cast<int>(a / 60 % 60));
     return buf;
 }
 
 void IsoDates(Environment& env)
 {
     env.formatDate = IsoFormatDate;
-    env.formatTime = DefaultFormatTime;   // already "14:00" / "14:00:30"
+    env.formatTime = IsoFormatTime;
     env.iso = true;
 }
 

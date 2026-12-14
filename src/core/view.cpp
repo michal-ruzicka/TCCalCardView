@@ -190,6 +190,19 @@ std::string ZoneLabel(const ResolvedTime& r)
     return r.zone.empty() ? std::string() : " " + r.zone;
 }
 
+// What follows a time shown in `frame` (the viewer's or the file's own):
+// in English style the zone name, for the file's frame only; in ISO style
+// the UTC offset whenever the instant is known, and the zone name too for
+// the file's frame ("+01:00 Europe/Prague"; "UTC" adds nothing to +00:00).
+std::string ZoneSuffix(const Environment& env, const ResolvedTime& r, const CivilTime& shown, bool viewerFrame)
+{
+    if (!env.iso) return viewerFrame ? std::string() : ZoneLabel(r);
+    std::string s;
+    if (r.hasUtc) s = " " + IsoOffset(ToEpoch(shown) - r.utc);
+    if (!viewerFrame && !(r.hasUtc && r.zone == "UTC")) s += ZoneLabel(r);
+    return s;
+}
+
 // One instant: "Tue, 2 Mar 2027, 14:00"
 TimeText InstantText(const DateTime& dt, const Calendar& cal, const Environment& env)
 {
@@ -198,12 +211,12 @@ TimeText InstantText(const DateTime& dt, const Calendar& cal, const Environment&
     if (!r.valid) return out;
     if (r.dateOnly) { out.primary = Fdate(env, r.wall); return out; }
     if (r.hasViewer) {
-        out.primary = Fdatetime(env, r.viewer);
+        out.primary = Fdatetime(env, r.viewer) + ZoneSuffix(env, r, r.viewer, true);
         if (ToEpoch(r.viewer) != ToEpoch(r.wall))
-            out.secondary = Fdatetime(env, r.wall) + ZoneLabel(r);
+            out.secondary = Fdatetime(env, r.wall) + ZoneSuffix(env, r, r.wall, false);
         return out;
     }
-    out.primary = Fdatetime(env, r.wall) + ZoneLabel(r);
+    out.primary = Fdatetime(env, r.wall) + ZoneSuffix(env, r, r.wall, false);
     if (r.floating) out.secondary = "floating time: the same clock time in every time zone";
     else if (!r.hasUtc && !r.zone.empty()) out.secondary = "time zone " + r.zone + " is not known; shown as written";
     return out;
@@ -241,13 +254,19 @@ TimeText RangeText(const DateTime& start, const DateTime& endIn, const Duration&
     auto frame = [&](bool viewer, const ResolvedTime& r) { return viewer ? r.viewer : r.wall; };
     const bool viewer = rs.hasViewer;
     const CivilTime s = frame(viewer, rs);
+    // ISO puts the offset right after the times it belongs to; English
+    // style keeps the zone name last, after the duration.
+    const std::string suffix = ZoneSuffix(env, rs, s, viewer);
     std::string text = Fdatetime(env, s);
     if (lengthSeconds > 0) {
         const CivilTime e = FromEpoch(ToEpoch(s) + lengthSeconds);
         text += " \xE2\x80\x93 " + (SameDay(s, e) ? Ftime(env, e) : Fdatetime(env, e));
+        if (env.iso) text += suffix;
         text += " (" + DurationText(lengthSeconds) + ")";
+        if (!env.iso) text += suffix;
+    } else {
+        text += suffix;
     }
-    if (!viewer) text += ZoneLabel(rs);
     out.primary = text;
     if (viewer) {
         if (ToEpoch(rs.viewer) != ToEpoch(rs.wall)) {
@@ -256,7 +275,7 @@ TimeText RangeText(const DateTime& start, const DateTime& endIn, const Duration&
                 const CivilTime e = FromEpoch(ToEpoch(rs.wall) + lengthSeconds);
                 orig += " \xE2\x80\x93 " + (SameDay(rs.wall, e) ? Ftime(env, e) : Fdatetime(env, e));
             }
-            out.secondary = orig + ZoneLabel(rs);
+            out.secondary = orig + ZoneSuffix(env, rs, rs.wall, false);
         }
     } else if (rs.floating) {
         out.secondary = "floating time: the same clock time in every time zone";

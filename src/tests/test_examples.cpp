@@ -156,21 +156,23 @@ TEST(ExampleVCalendar10)
     CHECK_EQ(cal.items.at(0).description, std::string("Program:\n1. New colleagues\n2. Café machine budget\n3. Miscellaneous"));
 }
 
-// DateTimeFormat=iso, the plugin's default: no words in any date or time.
+// DateTimeFormat=iso, the plugin's default: numbers, seconds and UTC
+// offsets, with only the weekday in words.
 TEST(ExamplesInIsoDates)
 {
     Environment env = Env();
     IsoDates(env);
     const std::string reply = RenderText(Load("icalendar/02-invitation-reply.ics"), env);
-    CHECK_CONTAINS(reply, "When:      2027-03-16 14:00 \xE2\x80\x93 15:30 (1 h 30 min)");
-    CHECK_CONTAINS(reply, "2027-03-16 13:00 \xE2\x80\x93 14:30 UTC");
+    CHECK_CONTAINS(reply, "When:      Tue 2027-03-16 14:00:00 \xE2\x80\x93 15:30:00 +01:00 (1 h 30 min)");
+    CHECK_CONTAINS(reply, "Tue 2027-03-16 13:00:00 \xE2\x80\x93 14:30:00 +00:00\n");
     const std::string series = RenderText(Load("icalendar/08-recurring-series.ics"), env);
-    CHECK_CONTAINS(series, "until 2027-12-31");
-    CHECK_CONTAINS(series, "2027-01-13 09:15  \xE2\x86\x92 moved to 2027-01-12 11:00");
+    CHECK_CONTAINS(series, "until Fri 2027-12-31");
+    CHECK_CONTAINS(series, "Wed 2027-01-13 09:15:00 +01:00  \xE2\x86\x92 moved to Tue 2027-01-12 11:00:00 +01:00");
+    CHECK_CONTAINS(series, "When:    Fri 2027-01-29 (all day)");
     const std::string card = RenderText(Load("vcard/03-vcard-4.0.vcf"), env);
     CHECK_CONTAINS(card, "Birthday:              --04-12");
-    CHECK_CONTAINS(card, "Anniversary:           2009-08-08 14:30");
+    CHECK_CONTAINS(card, "Anniversary:           Sat 2009-08-08 14:30:00");
     CHECK_CONTAINS(card, "circa 1800");   // free text stays as written
     const std::string v3 = RenderText(Load("vcard/02-vcard-3.0.vcf"), env);
-    CHECK_CONTAINS(v3, "Joined the company: 2019-09-01");
+    CHECK_CONTAINS(v3, "Birthday:           Wed 1984-02-29");
 }
