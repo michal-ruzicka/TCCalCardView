@@ -32,6 +32,9 @@ add_library(calcardcore STATIC
     core/text.cpp
     core/contentline.cpp
     core/datetime.cpp
+    core/vcard.cpp
+    core/icalendar.cpp
+    core/document.cpp
 )
 target_include_directories(calcardcore PUBLIC core)
 
