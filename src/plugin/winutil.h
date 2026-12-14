@@ -32,7 +32,8 @@ struct Settings {
     enum class Theme { FollowTC, Auto, Light, Dark };
     Renderer renderer = Renderer::WebView;
     Theme theme = Theme::FollowTC;
-    bool systemDateFormat = false;          // DateTimeFormat=system
+    enum class DateFormat { Iso, English, System };
+    DateFormat dateFormat = DateFormat::Iso;   // DateTimeFormat=iso|english|system
     unsigned legacyCodePage = 0;            // 0 = the system ANSI code page
     size_t maxFileBytes = 32u << 20;
     bool showDetails = true;

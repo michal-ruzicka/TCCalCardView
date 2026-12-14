@@ -92,6 +92,9 @@ struct Environment {
     // Formats a date ("Tuesday, 2 March 2027") and a time ("14:00").
     std::function<std::string(int y, int m, int d)> formatDate;
     std::function<std::string(int h, int m, int s)> formatTime;
+    // ISO 8601 style throughout: a space between date and time instead of
+    // ", ", and dates without a year as "--03-16" (set by IsoDates()).
+    bool iso = false;
     // Current time in UTC seconds (for "in 3 days" style hints); 0 = unknown.
     int64_t nowUtc = 0;
 };
@@ -99,6 +102,12 @@ struct Environment {
 // An Environment without any platform knowledge: English formatting, no
 // zone database, viewer time = UTC is *not* assumed (toViewerLocal empty).
 Environment PortableEnvironment();
+
+// ISO 8601 dates and times, "2027-03-16" and "14:00": no words, so they
+// read the same in every language. IsoDates() switches an Environment to
+// them.
+std::string IsoFormatDate(int y, int m, int d);
+void IsoDates(Environment& env);
 
 std::string DefaultFormatDate(int y, int m, int d);
 std::string DefaultFormatTime(int h, int m, int s);

@@ -6,7 +6,10 @@
 // parsers and the view be tried, diffed and tested without Windows.
 //
 //   calcardrender [--text] [--theme auto|light|dark] [--legacy-charset NAME]
-//             [--utc-offset +HHMM] [--now YYYY-MM-DD] FILE
+//             [--utc-offset +HHMM] [--now YYYY-MM-DD] [--date-format english|iso] FILE
+//
+// Dates are English ("Tue, 16 Mar 2027, 14:00") unless --date-format iso
+// asks for the plugin's default ("2027-03-16 14:00").
 //
 // Without --utc-offset the viewer's time zone is the process's own (TZ),
 // and zones a file does not define are looked up in the system zoneinfo
@@ -29,7 +32,7 @@ namespace {
 int Usage()
 {
     std::cerr << "usage: calcardrender [--text] [--theme auto|light|dark] [--legacy-charset NAME]\n"
-                 "                 [--utc-offset +HHMM] [--now YYYY-MM-DD] FILE\n";
+                 "                 [--utc-offset +HHMM] [--now YYYY-MM-DD] [--date-format english|iso] FILE\n";
     return 2;
 }
 
@@ -74,6 +77,7 @@ int main(int argc, char** argv)
     bool fixedOffset = false;
     int offset = 0;
     int64_t now = 0;
+    bool iso = false;
     const char* file = nullptr;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
@@ -92,6 +96,10 @@ int main(int argc, char** argv)
             const char* v = next();
             if (!v || !calcard::ParseUtcOffset(v, offset)) return Usage();
             fixedOffset = true;
+        } else if (a == "--date-format") {
+            const char* v = next();
+            if (!v || (std::strcmp(v, "english") != 0 && std::strcmp(v, "iso") != 0)) return Usage();
+            iso = std::strcmp(v, "iso") == 0;
         } else if (a == "--now") {
             const char* v = next();
             const calcard::DateTime d = v ? calcard::ParseDateTime(v) : calcard::DateTime{};
@@ -116,6 +124,7 @@ int main(int argc, char** argv)
 
     calcard::Environment env = calcard::PortableEnvironment();
     env.nowUtc = now;
+    if (iso) calcard::IsoDates(env);
     if (fixedOffset) {
         env.toViewerLocal = [offset](int64_t utc, calcard::CivilTime& local) {
             local = calcard::FromEpoch(utc + offset);

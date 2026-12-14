@@ -297,3 +297,16 @@ TEST(ExpandSharedBudget)
     CHECK(b.times.size() <= 10001);
     CHECK_EQ(budget, 0L);
 }
+
+TEST(IsoDateFormat)
+{
+    CHECK_EQ(IsoFormatDate(2027, 3, 6), std::string("2027-03-06"));
+    CHECK_EQ(IsoFormatDate(987, 12, 31), std::string("0987-12-31"));
+    Environment env = PortableEnvironment();
+    CHECK(!env.iso);
+    IsoDates(env);
+    CHECK(env.iso);
+    CHECK_EQ(env.formatDate(2027, 1, 2), std::string("2027-01-02"));
+    CHECK_EQ(env.formatTime(9, 5, 0), std::string("09:05"));
+    CHECK_EQ(env.formatTime(9, 5, 7), std::string("09:05:07"));
+}

@@ -155,3 +155,22 @@ TEST(ExampleVCalendar10)
     CHECK_EQ(cal.items.at(0).alarms.size(), size_t(4));
     CHECK_EQ(cal.items.at(0).description, std::string("Program:\n1. New colleagues\n2. Café machine budget\n3. Miscellaneous"));
 }
+
+// DateTimeFormat=iso, the plugin's default: no words in any date or time.
+TEST(ExamplesInIsoDates)
+{
+    Environment env = Env();
+    IsoDates(env);
+    const std::string reply = RenderText(Load("icalendar/02-invitation-reply.ics"), env);
+    CHECK_CONTAINS(reply, "When:      2027-03-16 14:00 \xE2\x80\x93 15:30 (1 h 30 min)");
+    CHECK_CONTAINS(reply, "2027-03-16 13:00 \xE2\x80\x93 14:30 UTC");
+    const std::string series = RenderText(Load("icalendar/08-recurring-series.ics"), env);
+    CHECK_CONTAINS(series, "until 2027-12-31");
+    CHECK_CONTAINS(series, "2027-01-13 09:15  \xE2\x86\x92 moved to 2027-01-12 11:00");
+    const std::string card = RenderText(Load("vcard/03-vcard-4.0.vcf"), env);
+    CHECK_CONTAINS(card, "Birthday:              --04-12");
+    CHECK_CONTAINS(card, "Anniversary:           2009-08-08 14:30");
+    CHECK_CONTAINS(card, "circa 1800");   // free text stays as written
+    const std::string v3 = RenderText(Load("vcard/02-vcard-3.0.vcf"), env);
+    CHECK_CONTAINS(v3, "Joined the company: 2019-09-01");
+}

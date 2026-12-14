@@ -12,7 +12,8 @@
 #   src/tools/make_screenshots.sh [path/to/calcardrender] [chromium]
 #
 # The viewer's time zone is fixed (UTC+1) and so is "today" (2027-02-10),
-# so the pictures do not depend on where or when they are taken.
+# so the pictures do not depend on where or when they are taken. Dates use
+# the plugin's default format, ISO 8601.
 
 set -eu
 RENDER=${1:-build/linux/calcardrender}
@@ -26,7 +27,7 @@ shot() {
     name=$1 file=$2 height=$3
     for theme in light dark; do
         suffix=$([ "$theme" = dark ] && echo -dark || true)
-        "$RENDER" --theme "$theme" --utc-offset +0100 --now 2027-02-10 "examples/$file" > "$WORK/$name$suffix.html"
+        "$RENDER" --theme "$theme" --utc-offset +0100 --now 2027-02-10 --date-format iso "examples/$file" > "$WORK/$name$suffix.html"
         # Chromium writes the screenshot relative to its working directory,
         # and keeps its throw-away profile under build/ as well.
         "$CHROMIUM" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \

@@ -154,7 +154,9 @@ Settings LoadSettings()
     if (Is(v, L"auto")) s.theme = Settings::Theme::Auto;
     else if (Is(v, L"light")) s.theme = Settings::Theme::Light;
     else if (Is(v, L"dark")) s.theme = Settings::Theme::Dark;
-    s.systemDateFormat = Is(IniString(ini, L"DateTimeFormat"), L"system");
+    v = IniString(ini, L"DateTimeFormat");
+    if (Is(v, L"english")) s.dateFormat = Settings::DateFormat::English;
+    else if (Is(v, L"system")) s.dateFormat = Settings::DateFormat::System;
     s.legacyCodePage = static_cast<unsigned>(GetPrivateProfileIntW(L"TCCalCardView", L"LegacyCodePage", 0, ini.c_str()));
     const UINT mb = GetPrivateProfileIntW(L"TCCalCardView", L"MaxFileSizeMB", 32, ini.c_str());
     if (mb >= 1 && mb <= 1024) s.maxFileBytes = static_cast<size_t>(mb) << 20;
@@ -353,9 +355,13 @@ calcard::Environment MakeWindowsEnvironment(const Settings& settings)
     calcard::Environment env = calcard::PortableEnvironment();
     env.resolveZone = ResolveZone;
     env.toViewerLocal = ToViewerLocal;
-    if (settings.systemDateFormat) {
-        env.formatDate = FormatDateSystem;
-        env.formatTime = FormatTimeSystem;
+    switch (settings.dateFormat) {
+        case Settings::DateFormat::Iso: calcard::IsoDates(env); break;
+        case Settings::DateFormat::English: break;   // PortableEnvironment's own
+        case Settings::DateFormat::System:
+            env.formatDate = FormatDateSystem;
+            env.formatTime = FormatTimeSystem;
+            break;
     }
     FILETIME now{};
     GetSystemTimeAsFileTime(&now);

@@ -178,6 +178,11 @@ std::string Ftime(const Environment& env, const CivilTime& t)
     return env.formatTime ? env.formatTime(t.hour, t.minute, t.second) : DefaultFormatTime(t.hour, t.minute, t.second);
 }
 
+std::string Fdatetime(const Environment& env, const CivilTime& t)
+{
+    return Fdate(env, t) + (env.iso ? " " : ", ") + Ftime(env, t);
+}
+
 bool SameDay(const CivilTime& a, const CivilTime& b) { return a.year == b.year && a.month == b.month && a.day == b.day; }
 
 std::string ZoneLabel(const ResolvedTime& r)
@@ -193,12 +198,12 @@ TimeText InstantText(const DateTime& dt, const Calendar& cal, const Environment&
     if (!r.valid) return out;
     if (r.dateOnly) { out.primary = Fdate(env, r.wall); return out; }
     if (r.hasViewer) {
-        out.primary = Fdate(env, r.viewer) + ", " + Ftime(env, r.viewer);
+        out.primary = Fdatetime(env, r.viewer);
         if (ToEpoch(r.viewer) != ToEpoch(r.wall))
-            out.secondary = Fdate(env, r.wall) + ", " + Ftime(env, r.wall) + ZoneLabel(r);
+            out.secondary = Fdatetime(env, r.wall) + ZoneLabel(r);
         return out;
     }
-    out.primary = Fdate(env, r.wall) + ", " + Ftime(env, r.wall) + ZoneLabel(r);
+    out.primary = Fdatetime(env, r.wall) + ZoneLabel(r);
     if (r.floating) out.secondary = "floating time: the same clock time in every time zone";
     else if (!r.hasUtc && !r.zone.empty()) out.secondary = "time zone " + r.zone + " is not known; shown as written";
     return out;
@@ -236,20 +241,20 @@ TimeText RangeText(const DateTime& start, const DateTime& endIn, const Duration&
     auto frame = [&](bool viewer, const ResolvedTime& r) { return viewer ? r.viewer : r.wall; };
     const bool viewer = rs.hasViewer;
     const CivilTime s = frame(viewer, rs);
-    std::string text = Fdate(env, s) + ", " + Ftime(env, s);
+    std::string text = Fdatetime(env, s);
     if (lengthSeconds > 0) {
         const CivilTime e = FromEpoch(ToEpoch(s) + lengthSeconds);
-        text += " \xE2\x80\x93 " + (SameDay(s, e) ? Ftime(env, e) : Fdate(env, e) + ", " + Ftime(env, e));
+        text += " \xE2\x80\x93 " + (SameDay(s, e) ? Ftime(env, e) : Fdatetime(env, e));
         text += " (" + DurationText(lengthSeconds) + ")";
     }
     if (!viewer) text += ZoneLabel(rs);
     out.primary = text;
     if (viewer) {
         if (ToEpoch(rs.viewer) != ToEpoch(rs.wall)) {
-            std::string orig = Fdate(env, rs.wall) + ", " + Ftime(env, rs.wall);
+            std::string orig = Fdatetime(env, rs.wall);
             if (lengthSeconds > 0) {
                 const CivilTime e = FromEpoch(ToEpoch(rs.wall) + lengthSeconds);
-                orig += " \xE2\x80\x93 " + (SameDay(rs.wall, e) ? Ftime(env, e) : Fdate(env, e) + ", " + Ftime(env, e));
+                orig += " \xE2\x80\x93 " + (SameDay(rs.wall, e) ? Ftime(env, e) : Fdatetime(env, e));
             }
             out.secondary = orig + ZoneLabel(rs);
         }
@@ -820,6 +825,14 @@ std::string PartialDateText(const PartialDate& d, const Environment& env, bool w
             int age = now.year - d.year - ((now.month < d.month || (now.month == d.month && now.day < d.day)) ? 1 : 0);
             if (age >= 0 && age < 150) s += " (age " + std::to_string(age) + ")";
         }
+    } else if (env.iso && (d.month > 0 || d.day > 0)) {
+        // ISO 8601 / RFC 6350 reduced forms: --MM-DD, YYYY-MM, ---DD.
+        char buf[16];
+        if (d.month > 0 && d.day > 0) std::snprintf(buf, sizeof buf, "--%02d-%02d", d.month, d.day);
+        else if (d.year > 0 && d.month > 0) std::snprintf(buf, sizeof buf, "%04d-%02d", d.year, d.month);
+        else if (d.month > 0) std::snprintf(buf, sizeof buf, "--%02d", d.month);
+        else std::snprintf(buf, sizeof buf, "---%02d", d.day);
+        s = buf;
     } else if (d.month > 0 && d.day > 0) {
         s = std::to_string(d.day) + " " + MonthName(d.month);
     } else if (d.year > 0 && d.month > 0) {
@@ -829,7 +842,7 @@ std::string PartialDateText(const PartialDate& d, const Environment& env, bool w
     } else if (d.day > 0) {
         s = "day " + std::to_string(d.day);
     }
-    if (d.hasTime) s += ", " + (env.formatTime ? env.formatTime(d.hour, d.minute, 0) : DefaultFormatTime(d.hour, d.minute, 0));
+    if (d.hasTime) s += (env.iso ? " " : ", ") + (env.formatTime ? env.formatTime(d.hour, d.minute, 0) : DefaultFormatTime(d.hour, d.minute, 0));
     return s;
 }
 

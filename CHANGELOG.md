@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Lister commands:** copy, select all, find, print, dark mode, thumbnails
   of contact photos.
 - **Settings** in `TCCalCardView.ini` (see `TCCalCardView.sample.ini`).
+- **Dates without words by default:** ISO 8601 (`2027-03-16 14:00`) reads
+  the same in every language; `DateTimeFormat=english` or `system` switch
+  to English or the Windows locale.
 - **Examples** of every supported format and feature, all fictional, in
   `examples/`.
 

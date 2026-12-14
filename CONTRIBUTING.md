@@ -407,7 +407,10 @@ file bytes ─▶ contentline ─▶ vcard / icalendar ─▶ Document ─▶ vi
   and the current time. The plugin fills it from Windows (`winutil.cpp`):
   Windows zone names through the Windows time-zone database, IANA names
   through ICU in `System32\icu.dll` (Windows 10 1903 and later). Tests use
-  fixed values.
+  fixed values. Date style is a choice of `formatDate` / `formatTime` plus
+  `Environment::iso` (set by `IsoDates`), which also changes the joint
+  between date and time and the form of dates without a year (`--03-16`);
+  the tests and `calcardrender` default to English, the plugin to ISO.
 - **`view`** decides what is shown and in which order; the two renderers
   only lay it out, so the page and the text view never disagree.
 

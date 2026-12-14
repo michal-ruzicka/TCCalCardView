@@ -4,6 +4,7 @@
 #include "datetime.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstdlib>
 #include <utility>
 
@@ -445,6 +446,20 @@ std::string DefaultFormatTime(int h, int m, int s)
         buf[5] = 0;
     }
     return buf;
+}
+
+std::string IsoFormatDate(int y, int m, int d)
+{
+    char buf[16];
+    std::snprintf(buf, sizeof buf, "%04d-%02d-%02d", y, m, d);
+    return buf;
+}
+
+void IsoDates(Environment& env)
+{
+    env.formatDate = IsoFormatDate;
+    env.formatTime = DefaultFormatTime;   // already "14:00" / "14:00:30"
+    env.iso = true;
 }
 
 Environment PortableEnvironment()
