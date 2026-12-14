@@ -35,6 +35,9 @@ add_library(calcardcore STATIC
     core/vcard.cpp
     core/icalendar.cpp
     core/document.cpp
+    core/view.cpp
+    core/render_html.cpp
+    core/render_text.cpp
 )
 target_include_directories(calcardcore PUBLIC core)
 
@@ -45,10 +48,13 @@ if(TCCV_SANITIZE AND NOT MSVC)
 endif()
 
 # ---------------------------------------------------------------------------
-# Tests.
+# Tests and the calcardrender development tool.
 # ---------------------------------------------------------------------------
 enable_testing()
 file(GLOB TCCV_TEST_SOURCES CONFIGURE_DEPENDS tests/test_*.cpp)
 add_executable(calcardtests ${TCCV_TEST_SOURCES})
 target_link_libraries(calcardtests PRIVATE calcardcore)
 add_test(NAME calcardtests COMMAND calcardtests)
+
+add_executable(calcardrender tools/calcardrender.cpp)
+target_link_libraries(calcardrender PRIVATE calcardcore)
