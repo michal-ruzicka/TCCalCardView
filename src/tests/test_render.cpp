@@ -105,6 +105,11 @@ TEST(ContactViewLinksMembers)
         "BEGIN:VCARD\r\nVERSION:4.0\r\nKIND:group\r\nFN:Team\r\nMEMBER:urn:uuid:aaa\r\nEND:VCARD\r\n");
     const std::string html = RenderHtml(d, Env(), RenderOptions{});
     CHECK_CONTAINS(html, "<a href=\"#contact1\">Alice</a>");
+    // A member that is not in the file is described, not shown as a bare UID.
+    const Document other = ParseDocument(
+        "BEGIN:VCARD\r\nVERSION:4.0\r\nKIND:group\r\nFN:Team\r\n"
+        "MEMBER:urn:uuid:7c4b2e9a-1f3d-4a6b-8e0c-5d9f2a1b3c4d\r\nEND:VCARD\r\n");
+    CHECK_CONTAINS(RenderText(other, Env()), "a contact not in this file (7c4b2e9a\xE2\x80\xA6)");
 }
 
 TEST(EmptyDocument)

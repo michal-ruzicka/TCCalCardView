@@ -789,10 +789,23 @@ std::string UidKey(std::string v)
     return v;
 }
 
+// A bare UID (the urn:uuid: prefix is already gone) says nothing to a reader.
+bool LooksLikeUuid(const std::string& v)
+{
+    if (v.size() != 36) return false;
+    for (size_t i = 0; i < v.size(); ++i) {
+        const bool dash = i == 8 || i == 13 || i == 18 || i == 23;
+        if (dash ? v[i] != '-' : !std::isxdigit(static_cast<unsigned char>(v[i]))) return false;
+    }
+    return true;
+}
+
 Span PersonRef(const Labeled& l, const UidIndex& uids)
 {
     auto it = uids.find(UidKey(l.value));
     if (it != uids.end()) return Link(it->second.second, "#" + it->second.first);
+    if (l.uri.empty() && LooksLikeUuid(l.value))
+        return Text("a contact not in this file (" + l.value.substr(0, 8) + "\xE2\x80\xA6)", Span::Style::Muted);
     return l.uri.empty() ? Text(l.value) : Link(l.value, l.uri);
 }
 
