@@ -76,7 +76,7 @@ What is shown:
 
 The [`examples`](examples/README.md) folder holds a sample file for every
 format and feature, all of it made up: open them with `F3` to see what the
-plugin does.
+plugin does. It comes with the plugin, in its installation folder.
 
 ## What It Looks Like
 
@@ -140,7 +140,8 @@ The recommended way is the **Total Commander auto-installer:**
 3. TC detects the bundled `pluginst.inf` and asks whether to install the
    plugin — **confirm**.
 4. Press **F3** or **Ctrl+Q** on an `.ics`, `.vcf` or `.eml` file to
-   verify (the [`examples`](examples/README.md) folder has one of each).
+   verify: the [`examples`](examples/README.md) folder, installed with the
+   plugin, has one of each.
 
 If you prefer to install manually, unzip the archive into a persistent
 folder (for example `C:\Tools\TCCalCardView\`) and add `TCCalCardView.wlx`

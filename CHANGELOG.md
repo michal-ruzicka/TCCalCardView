@@ -34,6 +34,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `DateTimeFormat=english` or `system` switch to English or the Windows
   locale.
 - **Examples** of every supported format and feature, all fictional, in
-  `examples/`.
+  `examples/`, also in the release ZIP and so in the plugin's folder.
 
 [Unreleased]: https://github.com/michal-ruzicka/TCCalCardView/commits/main

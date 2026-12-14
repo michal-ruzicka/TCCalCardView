@@ -39,7 +39,7 @@ clang or gcc, which is the quickest way to work on it; see
 | `build\` | CMake out-of-source build trees (gitignored) |
 | `dist\` | Released ZIP bundles (gitignored) |
 | `docs\` | Screenshots in the README, light and dark (regenerate with `src/tools/make_screenshots.sh`) |
-| `examples\` | Sample files of every supported format and feature, all fictional; also test input (see [`examples/README.md`](examples/README.md)) |
+| `examples\` | Sample files of every supported format and feature, all fictional; also test input (see [`examples/README.md`](examples/README.md)); shipped in the ZIP |
 | `src\core\` | The portable core: content-line parser, charsets, dates and time zones, the vCard and calendar models, the view model and the HTML and text renderers. Standard C++17 only |
 | `src\plugin\` | The Windows Lister plugin: exports, WebView2 host, Windows time zones and settings |
 | `src\tests\` | Unit tests with a small harness of the project's own, example tests, the libFuzzer target |
@@ -68,9 +68,9 @@ The script locates Visual Studio Build Tools via `vswhere` and activates the
 compiler environment itself — no Developer Command Prompt is needed. It drives
 CMake (NMake Makefiles generator) for both bitnesses (x86 and x64) using the
 sources under `src\`, runs the tests of each bitness (`ctest`: the unit
-tests and every file under `examples\`), and packages the artifacts into
-`dist\TCCalCardView.v<version>.zip` — the same auto-install bundle described
-in *Installation*. The version is read from `src\pluginst.inf` as the single
+tests and every file under `examples\`), and packages the artifacts, the Markdown documents and the `examples\`
+folder into `dist\TCCalCardView.v<version>.zip` — the same auto-install
+bundle described in *Installation*. The version is read from `src\pluginst.inf` as the single
 source of truth; CMake generates the `version.h` behind the version
 resource of the DLL from it.
 

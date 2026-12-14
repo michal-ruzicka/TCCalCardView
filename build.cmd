@@ -18,6 +18,7 @@ REM   build\stage\                      (transient staging for ZIP contents)
 REM     TCCalCardView.wlx                (32-bit plugin DLL)
 REM     TCCalCardView.wlx64              (64-bit plugin DLL)
 REM     sha256sums.sha256               (SHA-256 of every staged file)
+REM     examples\                       (the sample files, bytes unchanged)
 REM     pluginst.inf                    (TC auto-installer metadata)
 REM     TCCalCardView.sample.ini         (sample config; never overwrites a
 REM                                      user's TCCalCardView.ini on update)
@@ -170,6 +171,11 @@ copy /Y "%BUILD%\x86\TCCalCardView.wlx"               "%STAGE%\"                
 copy /Y "%SRC%\pluginst.inf"                         "%STAGE%\"                              >nul
 copy /Y "%SRC%\TCCalCardView.sample.ini"              "%STAGE%\"                              >nul
 copy /Y "%ROOT%\*.md"                                "%STAGE%\"                              >nul
+REM The sample files, so that the plugin can be tried right after installing
+REM it (README, Installation). Copied as checked out: .gitattributes keeps
+REM their bytes, and the line-ending step below touches only the top level.
+xcopy "%ROOT%\examples" "%STAGE%\examples\" /E /I /Q /Y                                              >nul
+if errorlevel 1 goto :error
 
 echo.
 echo === Normalize line endings (staged text files) ===
@@ -185,16 +191,17 @@ if errorlevel 1 goto :error
 echo.
 echo === Checksums (all staged files) ===
 REM SHA-256 of every file in the stage except sha256sums.sha256 itself, sorted
-REM by name for a stable order. Written with CRLF so it opens correctly in
+REM by relative path (with forward slashes, as sha256sum -c expects) for a
+REM stable order. Written with CRLF so it opens correctly in
 REM any Windows editor. Users can verify extracted files against a known-good
 REM build; CI log shows the same hashes for cross-build comparison.
 powershell -NoLogo -NoProfile -Command ^
-    "$crlf = [string][char]13 + [string][char]10; $h = [System.Security.Cryptography.SHA256]::Create(); $d = [System.Collections.Generic.SortedDictionary[string,System.IO.FileInfo]]::new([System.StringComparer]::Ordinal); Get-ChildItem '%STAGE%' -File | Where-Object { $_.Name -ne 'sha256sums.sha256' } | ForEach-Object { $d[$_.Name] = $_ }; $lines = $d.Values | ForEach-Object { [System.BitConverter]::ToString($h.ComputeHash([System.IO.File]::ReadAllBytes($_.FullName))).Replace('-','').ToLower() + '  ' + $_.Name }; [System.IO.File]::WriteAllText('%STAGE%\sha256sums.sha256', ($lines -join $crlf) + $crlf, [System.Text.UTF8Encoding]::new($false)); $lines"
+    "$crlf = [string][char]13 + [string][char]10; $h = [System.Security.Cryptography.SHA256]::Create(); $d = [System.Collections.Generic.SortedDictionary[string,System.IO.FileInfo]]::new([System.StringComparer]::Ordinal); $root = (Get-Item '%STAGE%').FullName.TrimEnd('\') + '\'; Get-ChildItem '%STAGE%' -File -Recurse | Where-Object { $_.FullName -ne ($root + 'sha256sums.sha256') } | ForEach-Object { $d[$_.FullName.Substring($root.Length).Replace('\','/')] = $_ }; $lines = $d.Keys | ForEach-Object { [System.BitConverter]::ToString($h.ComputeHash([System.IO.File]::ReadAllBytes($d[$_].FullName))).Replace('-','').ToLower() + '  ' + $_ }; [System.IO.File]::WriteAllText('%STAGE%\sha256sums.sha256', ($lines -join $crlf) + $crlf, [System.Text.UTF8Encoding]::new($false)); $lines"
 if errorlevel 1 goto :error
 
 echo.
 echo === Normalize file timestamps ===
-REM Set all staged file timestamps to the release date from pluginst.inf so
+REM Set all staged file and folder timestamps to the release date from pluginst.inf so
 REM that ZIP entries have a deterministic mtime regardless of when or where
 REM the build runs (no git dependency).
 set RELEASE_DATE=
@@ -204,7 +211,7 @@ if "%RELEASE_DATE%"=="" (
     goto :error
 )
 powershell -NoLogo -NoProfile -Command ^
-    "$t = [datetime]::Parse('%RELEASE_DATE%'); Get-ChildItem -Path '%STAGE%' | ForEach-Object { $_.LastWriteTime = $t; $_.CreationTime = $t }"
+    "$t = [datetime]::Parse('%RELEASE_DATE%'); Get-ChildItem -Path '%STAGE%' -Recurse | ForEach-Object { $_.LastWriteTime = $t; $_.CreationTime = $t }"
 if errorlevel 1 goto :error
 
 echo.
@@ -221,8 +228,14 @@ if "%VERSION%"=="" (
 
 set ZIP=%OUT%\TCCalCardView.v%VERSION%.zip
 echo Building %ZIP%
+REM Written with .NET's ZipFile rather than Compress-Archive: Windows
+REM PowerShell 5.1's Compress-Archive stores paths in subfolders (examples\)
+REM with backslashes, which the ZIP format does not allow and some unzip
+REM tools then mishandle. Entries go in ordinal order of their path, each
+REM with the normalized timestamp of its file.
+if exist "%ZIP%" del /F /Q "%ZIP%"
 powershell -NoLogo -NoProfile -Command ^
-    "Compress-Archive -Force -DestinationPath '%ZIP%' -Path '%STAGE%\*'"
+    "Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem; $root = (Get-Item '%STAGE%').FullName.TrimEnd('\') + '\'; $d = [System.Collections.Generic.SortedDictionary[string,string]]::new([System.StringComparer]::Ordinal); Get-ChildItem '%STAGE%' -File -Recurse | ForEach-Object { $d[$_.FullName.Substring($root.Length).Replace('\','/')] = $_.FullName }; $z = [System.IO.Compression.ZipFile]::Open('%ZIP%', [System.IO.Compression.ZipArchiveMode]::Create); try { foreach ($k in $d.Keys) { [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $d[$k], $k, [System.IO.Compression.CompressionLevel]::Optimal) } } finally { $z.Dispose() }"
 if errorlevel 1 goto :error
 
 echo.
