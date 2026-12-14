@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **First version.** Lister and Quick View show iCalendar (`.ics`, `.ifb`),
   vCalendar 1.0 (`.vcs`) and vCard 2.1/3.0/4.0 (`.vcf`) files as a page:
   invitations and replies with times in your own time zone, attendees and
-  their answers, recurrence in words, reminders, attachments, tasks, journal
+  their answers, recurrence in words and its first 30 dates (moved and
+  cancelled occurrences linked to their own cards), reminders, attachments, tasks, journal
   entries, free/busy, and contact cards with photos, an index for address
   books and links between group members.
 - **Offline, script-free page view** in the WebView2 Runtime that Windows

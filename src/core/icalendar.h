@@ -119,6 +119,27 @@ struct ResolvedTime {
 
 ResolvedTime ResolveTime(const DateTime& dt, const Calendar& cal, const Environment& env);
 
+// The dates of a recurring item: its RRULEs expanded, its RDATEs added and
+// its EXDATEs and EXRULEs taken away, in order. Counting stops at 1000
+// occurrences; `total` is set only when the series ends before that.
+struct Occurrences {
+    bool available = false;        // false: not recurring, or a rule that is not expanded
+    bool complete = false;         // the list below is the whole series
+    size_t total = 0;              // number of occurrences, when complete
+    struct Entry {
+        DateTime start;
+        bool added = false;        // from RDATE
+    };
+    std::vector<Entry> list;       // the first `show` occurrences
+};
+// `budget` is shared by all series of one document (see ExpandRRule).
+Occurrences ExpandOccurrences(const Item& item, const Calendar& cal, const Environment& env, size_t show,
+                              long* budget = nullptr);
+
+// A value to compare occurrences by: UTC seconds when the time can be
+// resolved, the wall-clock time otherwise.
+int64_t OccurrenceKey(const DateTime& dt, const Calendar& cal, const Environment& env);
+
 // Plain text from an HTML fragment (Outlook's X-ALT-DESC): drops tags,
 // <style>/<script>/<head> content and comments, turns block ends and <br>
 // into line breaks and decodes the common entities.

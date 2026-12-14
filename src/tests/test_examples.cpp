@@ -96,7 +96,14 @@ TEST(ExampleRecurrence)
     const std::string text = RenderText(Load("icalendar/08-recurring-series.ics"), Env());
     CHECK_CONTAINS(text, "Weekly on Monday, Wednesday and Friday, until Fri, 31 Dec 2027");
     CHECK_CONTAINS(text, "Except on: Mon, 29 Mar 2027, 08:15; Fri, 2 Apr 2027, 08:15");
-    CHECK_CONTAINS(text, "This changes the occurrence on Tue, 12 Jan 2027, 09:15");
+    CHECK_CONTAINS(text, "This changes the occurrence on Wed, 13 Jan 2027, 09:15");
+    // The series listed date by date: 52 weeks x 3 days, one RDATE added,
+    // two EXDATEs taken away, the moved occurrence linked to its card.
+    CHECK_CONTAINS(text, "Dates - 155 occurrences, the first 30 shown");
+    CHECK_CONTAINS(text, "Wed, 13 Jan 2027, 09:15  \xE2\x86\x92 moved to Tue, 12 Jan 2027, 11:00");
+    CHECK_CONTAINS(text, "Fri, 12 Mar 2027, 09:15\n    \xE2\x80\xA6");
+    const std::string html = RenderHtml(Load("icalendar/08-recurring-series.ics"), Env(), RenderOptions{});
+    CHECK_CONTAINS(html, "<a href=\"#item2\">moved to Tue, 12 Jan 2027, 11:00</a>");
     CHECK_CONTAINS(text, "Monthly on the last weekday");
 }
 

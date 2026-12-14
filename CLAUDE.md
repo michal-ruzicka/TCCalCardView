@@ -13,8 +13,9 @@ Unlike its sibling TCOfficeView (which hosts Windows preview handlers), it
 src/core/      portable C++17 core: no Win32, no third-party code
   text.*         charsets (UTF-8/16, windows-125x, ISO-8859-x), QP, base64
   contentline.*  RFC 5545 / 6350 content lines, folding, params, BEGIN/END tree
-  datetime.*     dates, durations, VTIMEZONE evaluation, RRULE in words,
-                 vCalendar 1.0 rule conversion; Environment = platform hooks
+  datetime.*     dates, durations, VTIMEZONE evaluation, RRULE in words and
+                 its expansion (ExpandRRule), vCalendar 1.0 rule conversion;
+                 Environment = platform hooks
   vcard.* icalendar.*  format models built from the component tree
   document.*     entry point: bytes -> Document -> RenderHtml / RenderText
   view.*         presentation model shared by both renderers
@@ -65,7 +66,8 @@ toolchain file; MinGW lacks `EventToken.h` (a one-line stub defining
 - The name is TCCalCardView ("TCPimView" was dropped: it reads as "TCP").
 - **Untrusted input, in TC's process.** Every limit lives in `ParseOptions`
   (depth, property count, warnings). Never add recursion over input depth
-  or a quadratic loop over input size.
+  or a quadratic loop over input size. Recurrence expansion is bounded
+  separately, by a day budget per rule and per document (`view.cpp`).
 - **The page is static.** No script, no external resource: the HTML carries
   a CSP (`default-src 'none'; img-src data:; style-src 'unsafe-inline'`),
   links are emitted only for `http(s)`, `mailto`, `tel` and `#fragments`

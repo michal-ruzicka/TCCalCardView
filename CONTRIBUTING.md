@@ -398,7 +398,11 @@ file bytes ─▶ contentline ─▶ vcard / icalendar ─▶ Document ─▶ vi
 - **`vcard` / `icalendar`** build the models. Unknown properties are kept and
   shown under *Details*, so nothing in a file is silently dropped.
 - **`datetime`** knows dates, durations, `VTIMEZONE` rules and recurrence
-  rules in words. Everything that needs the operating system goes through
+  rules, in words and expanded into dates (`ExpandRRule`, every check in
+  RFC 5545's own examples is a test). Expansion is bounded by a budget of
+  days checked, per rule and per document, so a rule that never matches
+  (`BYMONTH=2;BYMONTHDAY=30`) costs a fixed amount and is shown as
+  incomplete. Everything that needs the operating system goes through
   `Environment`: zone lookup, the viewer's own time zone, date formatting
   and the current time. The plugin fills it from Windows (`winutil.cpp`):
   Windows zone names through the Windows time-zone database, IANA names
@@ -447,7 +451,9 @@ so Total Commander tries the next plugin. The page view lives in
   Total Commander. Points to check first: `ExecuteScript` with script
   disabled (scrolling with the keyboard, *Copy*), find (`F7`), printing,
   dark mode switching (`lc_newparams`), thumbnails.
-- Recurring events are described, not expanded into dates.
+- Rules more frequent than daily are described, not expanded. The dates
+  of a series are listed in the event's own zone and shown in the viewer's;
+  RDATE periods count by their start.
 - Pictures behind URLs are never loaded (only embedded ones are shown), and
   `ATTACH`ments are listed, not opened.
 - Search (`F7`, `F3`) cannot report "not found" on the page view: WebView2

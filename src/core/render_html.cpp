@@ -79,6 +79,8 @@ dt { color: var(--muted); }
 dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .block { grid-column: 1 / -1; overflow-wrap: anywhere; }
 .pre .line { white-space: pre-wrap; }
+.cols { columns: 15em auto; column-gap: 24px; }
+.cols .line { break-inside: avoid; }
 .line { min-height: 1.45em; }
 .muted { color: var(--muted); }
 code, .code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 12.5px; background: var(--code);
@@ -169,7 +171,7 @@ void RenderFields(std::string& out, const std::vector<Field>& fields)
     if (fields.empty()) return;
     out += "<dl>";
     for (const auto& f : fields) {
-        const std::string pre = f.preformatted ? " pre" : "";
+        const std::string pre = f.preformatted ? " pre" : f.columns ? " cols" : "";
         if (f.label.empty()) {
             out += "<div class=\"block" + pre + "\">";
             RenderLines(out, f.lines);

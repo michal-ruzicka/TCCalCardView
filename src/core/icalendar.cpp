@@ -3,6 +3,7 @@
 
 #include "icalendar.h"
 
+#include <algorithm>
 #include <cstdlib>
 
 namespace calcard {
@@ -538,6 +539,103 @@ std::string HtmlToText(std::string_view html)
         collapsed += ch;
     }
     return SanitizeText(Trim(collapsed));
+}
+
+
+// --- Recurring series -------------------------------------------------------------
+
+int64_t OccurrenceKey(const DateTime& dt, const Calendar& cal, const Environment& env)
+{
+    const ResolvedTime r = ResolveTime(dt, cal, env);
+    if (r.hasUtc && !r.dateOnly) return r.utc;
+    return ToEpoch(dt.t);
+}
+
+Occurrences ExpandOccurrences(const Item& item, const Calendar& cal, const Environment& env, size_t show,
+                              long* budget)
+{
+    constexpr size_t kCountLimit = 1000;
+    Occurrences out;
+    const DateTime& start = item.start.IsValid() ? item.start : item.due;
+    if (!start.IsValid() || (item.rrules.empty() && item.rdates.empty())) return out;
+    // Each rule is bounded on its own; a handful is all real files use.
+    if (item.rrules.size() + item.exrules.size() > 4) return out;
+
+    // UNTIL is compared in UTC when both sides can be resolved (a UTC
+    // UNTIL against a zoned DTSTART is the usual case).
+    auto afterUntil = [&](const CivilTime& c, const DateTime& until) {
+        DateTime cand = start;
+        cand.t = c;
+        if (until.IsDate()) {
+            CivilTime u = until.t;
+            u.hour = 23, u.minute = 59, u.second = 59;
+            return ToEpoch(c) > ToEpoch(u);
+        }
+        const ResolvedTime rc = ResolveTime(cand, cal, env), ru = ResolveTime(until, cal, env);
+        if (rc.hasUtc && ru.hasUtc) return rc.utc > ru.utc;
+        return ToEpoch(c) > ToEpoch(until.t);
+    };
+    auto expand = [&](const std::string& rule, std::vector<CivilTime>& times, bool& complete) {
+        const Expansion e = ExpandRRule(rule, start.t, start.IsDate(), kCountLimit, afterUntil, budget);
+        if (!e.supported) return false;
+        times.insert(times.end(), e.times.begin(), e.times.end());
+        complete = complete && e.complete;
+        return true;
+    };
+
+    bool complete = true;
+    std::vector<CivilTime> times;
+    for (const auto& rule : item.rrules)
+        if (!expand(rule, times, complete)) return out;
+    if (item.rrules.empty()) times.push_back(start.t);   // RDATEs alone add to DTSTART
+
+    struct Keyed {
+        int64_t key;
+        Occurrences::Entry entry;
+    };
+    std::vector<Keyed> all;
+    for (const auto& t : times) {
+        DateTime d = start;
+        d.t = t;
+        all.push_back({OccurrenceKey(d, cal, env), {d, false}});
+    }
+    for (const auto& r : item.rdates) all.push_back({OccurrenceKey(r, cal, env), {r, true}});
+
+    // Exclusions: EXDATE values (a date excludes that whole day of a timed
+    // series) and EXRULE expansions.
+    std::vector<int64_t> exKeys;
+    std::vector<int64_t> exDays;
+    for (const auto& x : item.exdates) {
+        if (x.IsDate() && !start.IsDate()) exDays.push_back(DaysFromCivil(x.t.year, x.t.month, x.t.day));
+        else exKeys.push_back(OccurrenceKey(x, cal, env));
+    }
+    for (const auto& rule : item.exrules) {
+        std::vector<CivilTime> ex;
+        bool ignored = true;
+        if (!expand(rule, ex, ignored)) return out;
+        for (const auto& t : ex) {
+            DateTime d = start;
+            d.t = t;
+            exKeys.push_back(OccurrenceKey(d, cal, env));
+        }
+    }
+    std::sort(exKeys.begin(), exKeys.end());
+    std::sort(exDays.begin(), exDays.end());
+    all.erase(std::remove_if(all.begin(), all.end(), [&](const Keyed& k) {
+                  const CivilTime& t = k.entry.start.t;
+                  return std::binary_search(exKeys.begin(), exKeys.end(), k.key) ||
+                         std::binary_search(exDays.begin(), exDays.end(), DaysFromCivil(t.year, t.month, t.day));
+              }),
+              all.end());
+    std::stable_sort(all.begin(), all.end(), [](const Keyed& a, const Keyed& b) { return a.key < b.key; });
+    all.erase(std::unique(all.begin(), all.end(), [](const Keyed& a, const Keyed& b) { return a.key == b.key; }),
+              all.end());
+
+    out.available = true;
+    out.complete = complete;
+    if (complete) out.total = all.size();
+    for (size_t i = 0; i < all.size() && i < show; ++i) out.list.push_back(all[i].entry);
+    return out;
 }
 
 }  // namespace calcard

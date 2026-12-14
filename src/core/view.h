@@ -33,6 +33,7 @@ struct Field {
     std::string label;
     std::vector<Line> lines;
     bool preformatted = false;   // keep line breaks and spacing (descriptions, notes)
+    bool columns = false;        // short lines that may flow into columns (dates of a series)
 };
 
 struct Badge {

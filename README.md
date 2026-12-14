@@ -47,7 +47,7 @@ What is shown:
   time zone with the original one next to it, all-day and multi-day events,
   duration, location with a map link, online meeting links, the organizer,
   attendees grouped by role with their answers, reminders, attachments,
-  categories, recurrence in words with exceptions.
+  categories, recurrence in words with exceptions and the dates it gives.
 - **Tasks and journal entries:** due date, progress, status, priority,
   related tasks.
 - **Contacts:** photo or logo (or initials), names and their alternatives,
@@ -75,8 +75,9 @@ A reply to an invitation, with the attendee's answer and comment:
   <img src="docs/reply.png" alt="A reply: Bob Sample accepted, with his comment; the time is shown in the reader's zone and in UTC" width="560">
 </picture>
 
-A recurring series, described in words, with an added and two cancelled
-occurrences, and a single occurrence that was moved:
+A recurring series, described in words and listed date by date (the first
+30 dates, in columns), with an added and two cancelled occurrences, and a
+single occurrence that was moved, linked from its date:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/recurrence-dark.png">
@@ -239,8 +240,9 @@ Microsoft component.
 
 - Version 0.1.0 has been built and its core tested on Linux, but the plugin
   has not yet run inside Total Commander on Windows.
-- Recurring events are described in words ("Every 2 weeks on Monday"), not
-  expanded into the list of their dates.
+- Recurring series list their first 30 dates. Rules that repeat more often
+  than daily (`FREQ=HOURLY` and finer) and rules with more than four
+  `RRULE`/`EXRULE` lines are only described in words.
 - Attachments are listed, not opened; pictures behind URLs are not loaded
   (by design, see above).
 - `.msg`, `.eml` with an invitation inside, LDIF, jCard/jCal and other

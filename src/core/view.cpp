@@ -432,7 +432,67 @@ std::string FormatStamp(const DateTime& d, const Calendar& cal, const Environmen
     return t.primary;
 }
 
-Card ItemCard(const Item& it, const Calendar& cal, const Environment& env, size_t index)
+// Items of the same calendar that change one occurrence of a series
+// (RECURRENCE-ID), with the number of their card, by UID.
+using Overrides = std::map<std::string, std::vector<std::pair<const Item*, size_t>>>;
+
+// How many occurrences a series lists, and how many series in one file are
+// expanded at all (each expansion is bounded, but a file may hold many).
+constexpr size_t kShownOccurrences = 30;
+constexpr size_t kExpandedSeries = 50;
+constexpr long kDocumentDayBudget = 1000000;   // days checked, all series together
+
+Section OccurrenceSection(const Item& it, const Calendar& cal, const Environment& env, const Overrides& overrides,
+                          long* budget)
+{
+    Section s;
+    const Occurrences occ = ExpandOccurrences(it, cal, env, kShownOccurrences, budget);
+    if (!occ.available || occ.list.size() < 2) return s;
+    s.heading = "Dates";
+    if (occ.complete) {
+        s.summary = std::to_string(occ.total) + (occ.total == 1 ? " occurrence" : " occurrences");
+        if (occ.total > occ.list.size()) s.summary += ", the first " + std::to_string(occ.list.size()) + " shown";
+    } else {
+        s.summary = "the first " + std::to_string(occ.list.size()) + " shown";
+    }
+    // Occurrences changed by another item in the file.
+    std::vector<std::pair<int64_t, std::pair<const Item*, size_t>>> changed;
+    auto o = overrides.find(it.uid);
+    if (o != overrides.end())
+        for (const auto& [item, index] : o->second) changed.push_back({OccurrenceKey(item->recurrenceId, cal, env), {item, index}});
+
+    Field f;
+    f.columns = true;
+    for (const auto& e : occ.list) {
+        std::vector<Span> spans;
+        spans.push_back(Text(InstantText(e.start, cal, env).primary));
+        if (e.added) spans.push_back(Text("  added", Span::Style::Muted));
+        const int64_t key = OccurrenceKey(e.start, cal, env);
+        for (const auto& [k, ref] : changed) {
+            if (k != key) continue;
+            const Item& c = *ref.first;
+            const std::string anchor = "#item" + std::to_string(ref.second);
+            if (ToUpperAscii(c.status) == "CANCELLED") {
+                spans.push_back(Text("  ", Span::Style::Muted));
+                spans.push_back(Link("cancelled", anchor));
+            } else if (c.start.IsValid() && OccurrenceKey(c.start, cal, env) != key) {
+                spans.push_back(Text("  \xE2\x86\x92 ", Span::Style::Muted));
+                spans.push_back(Link("moved to " + InstantText(c.start, cal, env).primary, anchor));
+            } else {
+                spans.push_back(Text("  ", Span::Style::Muted));
+                spans.push_back(Link("changed", anchor));
+            }
+            break;
+        }
+        f.lines.push_back(LineOf(std::move(spans)));
+    }
+    if (!occ.complete || occ.total > occ.list.size()) f.lines.push_back(LineOf({Text("\xE2\x80\xA6", Span::Style::Muted)}));
+    s.fields.push_back(std::move(f));
+    return s;
+}
+
+Card ItemCard(const Item& it, const Calendar& cal, const Environment& env, size_t index, const Overrides& overrides,
+              long* budget)
 {
     Card card;
     card.anchor = "item" + std::to_string(index);
@@ -518,6 +578,11 @@ Card ItemCard(const Item& it, const Calendar& cal, const Environment& env, size_
         f.push_back(TextField("Resources", c));
     }
     for (const auto& c : it.contacts) f.push_back(FieldOf("Contact", RichText(c)));
+
+    if (budget && !it.recurrenceId.IsValid() && (!it.rrules.empty() || !it.rdates.empty())) {
+        Section dates = OccurrenceSection(it, cal, env, overrides, budget);
+        if (!dates.fields.empty()) card.sections.push_back(std::move(dates));
+    }
 
     // Description: plain text preferred; Outlook's HTML variant as a fallback.
     const std::string& desc = !Trim(it.description).empty() ? it.description : it.descriptionFromHtml;
@@ -950,12 +1015,21 @@ View BuildView(const Document& doc, const Environment& env)
     v.warnings = doc.warnings;
     size_t itemIndex = 0;
     size_t events = 0, todos = 0, journals = 0, fb = 0;
+    size_t expandedSeries = 0;
+    long dayBudget = kDocumentDayBudget;
     for (const auto& cal : doc.calendars) {
         for (auto& b : MethodBanners(cal)) v.banners.push_back(std::move(b));
         if (!cal.name.empty() && v.heading.empty()) v.heading = cal.name;
         if (!cal.description.empty() && v.subheading.empty()) v.subheading = cal.description;
+        Overrides overrides;
+        for (size_t j = 0; j < cal.items.size(); ++j)
+            if (cal.items[j].recurrenceId.IsValid() && !cal.items[j].uid.empty())
+                overrides[cal.items[j].uid].push_back({&cal.items[j], itemIndex + j + 1});
         for (const auto& it : cal.items) {
-            v.cards.push_back(ItemCard(it, cal, env, ++itemIndex));
+            const bool recurring = !it.rrules.empty() || !it.rdates.empty();
+            v.cards.push_back(ItemCard(it, cal, env, ++itemIndex, overrides,
+                                     recurring && expandedSeries < kExpandedSeries ? &dayBudget : nullptr));
+            if (recurring) ++expandedSeries;
             switch (it.kind) {
                 case Item::Kind::Event: ++events; break;
                 case Item::Kind::Todo: ++todos; break;
