@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   viewed; they now start from the system folder instead. This also stops
   them from keeping that folder in use (it could not be deleted, nor a
   USB drive ejected, until Total Commander was closed).
+- **A failed WebView2 process no longer leaves a blank page:** when the
+  page's process cannot start, crashes or hangs, or the browser process
+  exits, the text view is shown with a line saying what happened (with
+  WebView2's reason and exit code), and the next file starts WebView2
+  afresh.
 
 ## [v1.0.0] – 2026-12-14
 

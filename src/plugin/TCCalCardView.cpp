@@ -182,15 +182,11 @@ void Show(Session& s)
 void StartPageView(Session& s)
 {
     HWND hwnd = s.hwnd;
-    s.web = std::make_unique<WebView>(hwnd, s.settings.userDataFolder, [hwnd](HRESULT hr) {
+    s.web = std::make_unique<WebView>(hwnd, s.settings.userDataFolder, [hwnd](const std::wstring& why) {
         // Runs later, from the WebView2 callbacks: find the session again.
         Session* session = SessionOf(hwnd);
         if (!session || !session->web) return;
-        wchar_t msg[200];
-        swprintf_s(msg, L"[TCCalCardView: the page view needs the Microsoft Edge WebView2 Runtime, which could not be "
-                        L"started (error 0x%08lX). Showing the text view.]",
-                   static_cast<unsigned long>(hr));
-        session->webViewError = msg;
+        session->webViewError = L"[TCCalCardView: the page view is not available: " + why + L". Showing the text view.]";
         // Destroyed later: this callback may run inside the control's own code.
         PostMessageW(hwnd, WM_APP, 0, 0);
     });
