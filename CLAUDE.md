@@ -59,6 +59,12 @@ toolchain file; MinGW lacks `EventToken.h` (a one-line stub defining
   (`IsReputationCheckingRequired`), extensions, SSO and crash upload off.
   The page is served from memory under `https://tccalcardview.invalid/`;
   everything else gets 403. Never add anything that fetches.
+- **WebView2's browser starts from the system folder** (`EnterLaunchDirectory`
+  in `webview.cpp`), not from TC's current folder, which is the viewed
+  file's folder and may be a NAS share or a long path. Keep any new
+  environment creation inside that bracket.
+- Total Commander passes long paths **without** `\\?\`; every file API call
+  goes through `ExtendedLengthPath` (`winutil.cpp`), which also handles UNC.
 - Use newer WebView2 interfaces only through QueryInterface, so old runtimes
   keep working (`TargetCompatibleBrowserVersion` is the first GA, 86).
 - Lister constants: `lcp_fitlargeronly` = 32, `lcp_center` = 64,

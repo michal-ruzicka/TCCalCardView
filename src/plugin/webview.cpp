@@ -272,6 +272,60 @@ private:
     std::atomic<ULONG> refs_{1};
 };
 
+// --- Where the browser processes start -----------------------------------------------
+
+// Every process inherits its parent's current directory, and Total
+// Commander keeps its own on the active panel's folder: the folder of the
+// file being viewed. WebView2 starts its browser process from inside
+// CreateCoreWebView2EnvironmentWithOptions, and that process starts the
+// sandboxed page (renderer) processes, so all of them would work in that
+// folder for as long as Total Commander runs. The page stayed blank when
+// that folder was on a NAS share mapped as a drive; a sandboxed process
+// runs with a restricted token and may be unable to use a network or
+// beyond-MAX_PATH folder at all. It also pins the folder
+// for the browser's lifetime (it cannot be removed, and a USB stick it is
+// on cannot be ejected) and puts it on the DLL search path of the browser.
+//
+// So the environment is created with the current directory set to the
+// system folder, which is local, short, readable at low integrity and
+// writable only by administrators, and Total Commander's own is restored
+// as soon as the browser has started. Nothing in the WebView2 sandbox or
+// its security settings is relaxed for this.
+std::wstring CurrentDirectory()
+{
+    const DWORD n = GetCurrentDirectoryW(0, nullptr);
+    if (n == 0) return {};
+    std::wstring dir(n, L'\0');
+    const DWORD got = GetCurrentDirectoryW(n, dir.data());
+    dir.resize(got < n ? got : 0);
+    return dir;
+}
+
+std::wstring g_savedDirectory;    // Total Commander's, while the browser starts
+std::wstring g_launchDirectory;   // the one set for the browser
+
+void EnterLaunchDirectory()
+{
+    wchar_t system[MAX_PATH] = {};
+    const UINT n = GetSystemDirectoryW(system, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH) return;
+    std::wstring saved = CurrentDirectory();
+    if (saved.empty() || !SetCurrentDirectoryW(system)) return;
+    g_savedDirectory = std::move(saved);
+    g_launchDirectory = system;
+}
+
+void LeaveLaunchDirectory()
+{
+    if (g_launchDirectory.empty()) return;
+    // Total Commander may have moved on to another folder meanwhile (the
+    // creation completes from its message loop); then that one stays.
+    if (_wcsicmp(CurrentDirectory().c_str(), g_launchDirectory.c_str()) == 0)
+        SetCurrentDirectoryW(g_savedDirectory.c_str());   // as Total Commander set it
+    g_savedDirectory.clear();
+    g_launchDirectory.clear();
+}
+
 // --- One environment (browser process group) per Total Commander process -----------
 
 enum class EnvState { Idle, Creating, Ready, Failed };
@@ -301,6 +355,7 @@ void WithEnvironment(const std::wstring& userDataFolder, std::function<void(HRES
     auto done = MakeHandler<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
         IID_ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler,
         [](HRESULT hr, ICoreWebView2Environment* env) -> HRESULT {
+            LeaveLaunchDirectory();
             if (SUCCEEDED(hr) && env) {
                 g_env = Com<ICoreWebView2Environment>::From(env);
                 g_envState = EnvState::Ready;
@@ -315,10 +370,12 @@ void WithEnvironment(const std::wstring& userDataFolder, std::function<void(HRES
         });
     Com<ICoreWebView2EnvironmentOptions> options;
     *options.Put() = new EnvironmentOptions();
+    EnterLaunchDirectory();
     const HRESULT hr = CreateCoreWebView2EnvironmentWithOptions(nullptr, folder.empty() ? nullptr : folder.c_str(),
                                                                 options.Get(), done.Get());
     if (FAILED(hr)) {
         // No runtime installed, or it cannot start: answered right away.
+        LeaveLaunchDirectory();
         g_envState = EnvState::Failed;
         g_envError = hr;
         auto waiting = std::move(g_envWaiting);

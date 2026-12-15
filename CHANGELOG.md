@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Files on long paths (260 characters and more) on a network share**
   opened through a `\\server\share` path: the long-path prefix is now
   added in its UNC form too, and paths are normalised before it is added.
+- **The page view stayed blank for files on a network drive** (such as a
+  NAS share mapped as `N:\`). WebView2's processes inherited Total
+  Commander's current folder, which is the folder of the file being
+  viewed; they now start from the system folder instead. This also stops
+  them from keeping that folder in use (it could not be deleted, nor a
+  USB drive ejected, until Total Commander was closed).
 
 ## [v1.0.0] – 2026-12-14
 
