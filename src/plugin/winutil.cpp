@@ -5,6 +5,7 @@
 
 #include <cstdint>
 #include <cwchar>
+#include <cwctype>
 #include <mutex>
 
 namespace tccv {
@@ -39,12 +40,50 @@ std::wstring AnsiToWide(const char* ansi)
     return w;
 }
 
+namespace {
+
+bool StartsWith(const std::wstring& s, const wchar_t* prefix) { return s.rfind(prefix, 0) == 0; }
+
+// An absolute path in the plain form Total Commander passes: drive or UNC,
+// backslashes only, no "." or ".." segments. Such a path keeps its exact
+// spelling under the \\?\ prefix (a trailing dot or space, as a NAS may
+// serve, would otherwise be trimmed by GetFullPathNameW).
+bool IsPlainAbsolute(const std::wstring& p)
+{
+    const bool drive = p.size() >= 3 && iswalpha(p[0]) && p[1] == L':' && p[2] == L'\\';
+    const bool unc = p.size() >= 3 && p[0] == L'\\' && p[1] == L'\\' && p[2] != L'\\' && p[2] != L'?' && p[2] != L'.';
+    if ((!drive && !unc) || p.find(L'/') != std::wstring::npos) return false;
+    return p.find(L"\\.\\") == std::wstring::npos && p.find(L"\\..\\") == std::wstring::npos &&
+           !(p.size() >= 2 && p.compare(p.size() - 2, 2, L"\\.") == 0) &&
+           !(p.size() >= 3 && p.compare(p.size() - 3, 3, L"\\..") == 0);
+}
+
+}  // namespace
+
+std::wstring ExtendedLengthPath(const std::wstring& path)
+{
+    // Already in the extended (\\?\) or device (\\.\) namespace.
+    if (StartsWith(path, L"\\\\?\\") || StartsWith(path, L"\\\\.\\")) return path;
+    std::wstring full = path;
+    if (!IsPlainAbsolute(full)) {
+        // The prefix turns off Win32 normalisation, so do it here first:
+        // the wide GetFullPathNameW has no MAX_PATH limit.
+        const DWORD n = GetFullPathNameW(path.c_str(), 0, nullptr, nullptr);
+        if (n == 0) return path;
+        full.assign(n, L'\0');
+        const DWORD got = GetFullPathNameW(path.c_str(), n, full.data(), nullptr);
+        if (got == 0 || got >= n) return path;
+        full.resize(got);
+    }
+    // Short paths stay as they are; every Win32 file API takes them.
+    if (full.size() < MAX_PATH - 12) return full;
+    if (StartsWith(full, L"\\\\")) return L"\\\\?\\UNC\\" + full.substr(2);   // \\server\share\... (a NAS)
+    return L"\\\\?\\" + full;                                           // X:\... (local or mapped)
+}
+
 bool ReadFileBytes(const std::wstring& path, size_t maxBytes, std::string& out)
 {
-    // Paths beyond MAX_PATH need the \\?\ prefix on systems without the
-    // long-path opt-in.
-    std::wstring p = path;
-    if (p.size() >= MAX_PATH && p.rfind(L"\\\\", 0) != 0) p = L"\\\\?\\" + p;
+    const std::wstring p = ExtendedLengthPath(path);
     HANDLE h = CreateFileW(p.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                            OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
     if (h == INVALID_HANDLE_VALUE) return false;
