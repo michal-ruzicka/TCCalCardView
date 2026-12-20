@@ -1,5 +1,10 @@
 # TCCalCardView: a Total Commander Lister Plugin for Calendar Invitations and Contacts
 
+[![Build](https://github.com/michal-ruzicka/TCCalCardView/actions/workflows/build.yml/badge.svg)](https://github.com/michal-ruzicka/TCCalCardView/actions/workflows/build.yml)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=flat&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/michal-ruzicka)
+[![Ko-fi](https://img.shields.io/badge/Tip-Ko--fi-FF5E5B?style=flat&logo=kofi&logoColor=white)](https://ko-fi.com/michal_ruzicka)
+[![Revolut](https://img.shields.io/badge/Pay-Revolut-191C1F?style=flat&logo=revolut&logoColor=white)](https://revolut.me/ruzicka_michal)
+
 TCCalCardView shows calendar and contact files in Total Commander's Lister
 (`F3`) and Quick View (`Ctrl+Q`) as a clear, readable page instead of raw
 text: a meeting invitation with its time in your own time zone, who is
@@ -127,6 +132,27 @@ without a photo show their initials:
   <source media="(prefers-color-scheme: dark)" srcset="docs/address-book-dark.png">
   <img src="docs/address-book.png" alt="An address book of twelve contacts: an index of names, then the first two cards with initials instead of photos" width="560">
 </picture>
+
+**Project page:** <https://github.com/michal-ruzicka/TCCalCardView> — source
+code, releases and issue tracker.
+
+**Binary releases:** <https://github.com/michal-ruzicka/TCCalCardView/releases>
+
+**Support:** If you find this plugin useful, consider supporting its development.
+
+- <https://github.com/sponsors/michal-ruzicka> — GitHub Sponsors (GitHub account needed).
+
+  [![GitHub Sponsors](https://img.shields.io/github/sponsors/michal-ruzicka)](https://github.com/sponsors/michal-ruzicka)
+
+- <https://ko-fi.com/michal_ruzicka> — Buy me a coffee with no specific account needed, card payment is possible.
+
+  [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/michal_ruzicka)
+
+- <https://revolut.me/ruzicka_michal> — Donate via Revolut, debit/credit card or Apple Pay.
+
+  [![Revolut.Me](Revolut.Me.png)](https://revolut.me/ruzicka_michal)
+
+---
 
 ## Installation
 
