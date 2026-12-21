@@ -12,7 +12,7 @@ reports and patches are welcome via the project's
 - [**Visual Studio 2026 Build Tools**](https://visualstudio.microsoft.com/)
   with the components listed in [`.vsconfig`](.vsconfig): the MSVC toolset,
   the Windows SDK and CMake. For a build that matches the CI build byte for
-  byte, use the pinned release, 18.13.0 (see
+  byte, use the pinned release, 18.13.1 (see
   [Reproducible Builds](#reproducible-builds)). Installing with
   `vs_buildtools.exe --config .vsconfig` (as
   `setup-build-environment-example.cmd` and the CI workflow do) selects
@@ -54,6 +54,7 @@ clang or gcc, which is the quickest way to work on it; see
 | `CONTRIBUTING.md` | Developer documentation (this file); bundled in every release ZIP |
 | `LICENSE.md` | Apache License 2.0; bundled in every release ZIP |
 | `README.md` | End-user documentation; bundled in every release ZIP |
+| `Revolut.Me.png` | The Revolut button of the README's *Support* section |
 | `setup-build-environment-example.cmd` | One-shot script: downloads sources from GitHub, installs Visual Studio Build Tools, and runs `build.cmd`; designed for VMs and Windows Sandbox |
 
 ## Build
@@ -111,16 +112,16 @@ Four independent sources of non-determinism are eliminated:
 | Absolute source paths in debug info | Compiler flag `/pathmap:<src-dir>=./` strips the machine-local prefix |
 | File modification times in ZIP entries | Normalized to `release-date=` read from `src\pluginst.inf` |
 
-Four additional parameters are pinned so that “same source” also means “same
+Five additional parameters are pinned so that “same source” also means “same
 compiler output”:
 
 | Parameter | Pinned to | Files that must match |
 |---|---|---|
-| Visual Studio release | `18.13.0` | `build.cmd` (`EXPECTED_VS`), `.github\workflows\build.yml` (`VS_BUILDTOOLS_VERSION`, `_URL`, `_SHA256`), `setup-build-environment-example.cmd` (`VS_BUILDTOOLS_URL`, `_SHA256`) |
+| Visual Studio release | `18.13.1` | `build.cmd` (`EXPECTED_VS`), `.github\workflows\build.yml` (`VS_BUILDTOOLS_VERSION`, `_URL`, `_SHA256`), `setup-build-environment-example.cmd` (`VS_BUILDTOOLS_URL`, `_SHA256`) |
 | Exact `cl.exe` version | `19.51.36263` | `build.cmd` (`EXPECTED_CL`) |
 | MSVC toolset (major.minor) | `14.51` | `build.cmd` (`CMAKE_T`), `.vsconfig` (also used by the CI workflow) |
 | Windows SDK | `10.0.26100.0` | `build.cmd` (`CMAKE_SDK`), `.vsconfig` (also used by the CI workflow) |
-| WebView2 SDK | `1.0.4370.26` | `src\CMakeLists.txt` (`TCCV_WEBVIEW2_VERSION`, `TCCV_WEBVIEW2_SHA256`) |
+| WebView2 SDK | `1.0.4402.50` | `src\CMakeLists.txt` (`TCCV_WEBVIEW2_VERSION`, `TCCV_WEBVIEW2_SHA256`) |
 
 The Visual Studio release matters on its own: an update can service the
 toolset libraries (`libcmt.lib`, `libcpmt.lib`, `libvcruntime.lib`) and the
@@ -437,7 +438,10 @@ so Total Commander tries the next plugin. The page view lives in
 `webview.cpp`:
 
 - One WebView2 environment per Total Commander process, created on first
-  use, with its profile in `%LOCALAPPDATA%\TCCalCardView\WebView2`.
+  use, with its profile in `%LOCALAPPDATA%\TCCalCardView\WebView2`. Its
+  browser processes start from the system folder, not from Total
+  Commander's current folder (the viewed file's, which may be a network
+  share), so they neither fail on such a folder nor keep it in use.
 - **No network.** The browser processes start with switches that make every
   host name unresolvable and send every connection to a proxy that does not
   exist (`--host-resolver-rules`, `--proxy-server`), and with Chromium's
@@ -460,7 +464,12 @@ so Total Commander tries the next plugin. The page view lives in
   and Esc are still passed to Lister, but plain letters (`N`, `P`, `1`–`7`)
   go to the page.
 - Without the WebView2 Runtime (or with `Renderer=text`), the plugin shows
-  the text rendering in a read-only edit control.
+  the text rendering in a read-only edit control. So it does when a
+  WebView2 process fails to start, crashes, hangs or exits, with a line
+  giving WebView2's reason; the next file starts WebView2 afresh.
+- Total Commander passes paths of 260 characters and more without the
+  `\\?\` prefix; every file access adds it (`ExtendedLengthPath`, in its
+  `\\?\UNC\` form for network shares).
 
 ### Known limitations
 
@@ -550,11 +559,8 @@ developer's machine.
    link references at its end: `[Unreleased]` compares `vX.Y.Z...HEAD`,
    `[vX.Y.Z]` compares with the previous tag or, for the first release,
    points at `releases/tag/vX.Y.Z`), in a final
-   “Bump plugin version to vX.Y.Z” commit. Before the first release, the
-   same commit also drops the “in development” note under the README's
-   first picture and rewords the testing status in both *Known
-   Limitations* sections (README and this file). Development after a
-   release continues as `X.Y.Z-devel` of the next version.
+   “Bump plugin version to vX.Y.Z” commit. Development after a release
+   continues as `X.Y.Z-devel` of the next version.
 2. Open a PR, get it reviewed, and merge into `main`.
 3. On `main`, tag and push:
    ```

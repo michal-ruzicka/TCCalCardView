@@ -272,6 +272,60 @@ private:
     std::atomic<ULONG> refs_{1};
 };
 
+// --- Where the browser processes start -----------------------------------------------
+
+// Every process inherits its parent's current directory, and Total
+// Commander keeps its own on the active panel's folder: the folder of the
+// file being viewed. WebView2 starts its browser process from inside
+// CreateCoreWebView2EnvironmentWithOptions, and that process starts the
+// sandboxed page (renderer) processes, so all of them would work in that
+// folder for as long as Total Commander runs. The page stayed blank when
+// that folder was on a NAS share mapped as a drive; a sandboxed process
+// runs with a restricted token and may be unable to use a network or
+// beyond-MAX_PATH folder at all. It also pins the folder
+// for the browser's lifetime (it cannot be removed, and a USB stick it is
+// on cannot be ejected) and puts it on the DLL search path of the browser.
+//
+// So the environment is created with the current directory set to the
+// system folder, which is local, short, readable at low integrity and
+// writable only by administrators, and Total Commander's own is restored
+// as soon as the browser has started. Nothing in the WebView2 sandbox or
+// its security settings is relaxed for this.
+std::wstring CurrentDirectory()
+{
+    const DWORD n = GetCurrentDirectoryW(0, nullptr);
+    if (n == 0) return {};
+    std::wstring dir(n, L'\0');
+    const DWORD got = GetCurrentDirectoryW(n, dir.data());
+    dir.resize(got < n ? got : 0);
+    return dir;
+}
+
+std::wstring g_savedDirectory;    // Total Commander's, while the browser starts
+std::wstring g_launchDirectory;   // the one set for the browser
+
+void EnterLaunchDirectory()
+{
+    wchar_t system[MAX_PATH] = {};
+    const UINT n = GetSystemDirectoryW(system, MAX_PATH);
+    if (n == 0 || n >= MAX_PATH) return;
+    std::wstring saved = CurrentDirectory();
+    if (saved.empty() || !SetCurrentDirectoryW(system)) return;
+    g_savedDirectory = std::move(saved);
+    g_launchDirectory = system;
+}
+
+void LeaveLaunchDirectory()
+{
+    if (g_launchDirectory.empty()) return;
+    // Total Commander may have moved on to another folder meanwhile (the
+    // creation completes from its message loop); then that one stays.
+    if (_wcsicmp(CurrentDirectory().c_str(), g_launchDirectory.c_str()) == 0)
+        SetCurrentDirectoryW(g_savedDirectory.c_str());   // as Total Commander set it
+    g_savedDirectory.clear();
+    g_launchDirectory.clear();
+}
+
 // --- One environment (browser process group) per Total Commander process -----------
 
 enum class EnvState { Idle, Creating, Ready, Failed };
@@ -301,6 +355,7 @@ void WithEnvironment(const std::wstring& userDataFolder, std::function<void(HRES
     auto done = MakeHandler<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
         IID_ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler,
         [](HRESULT hr, ICoreWebView2Environment* env) -> HRESULT {
+            LeaveLaunchDirectory();
             if (SUCCEEDED(hr) && env) {
                 g_env = Com<ICoreWebView2Environment>::From(env);
                 g_envState = EnvState::Ready;
@@ -315,16 +370,53 @@ void WithEnvironment(const std::wstring& userDataFolder, std::function<void(HRES
         });
     Com<ICoreWebView2EnvironmentOptions> options;
     *options.Put() = new EnvironmentOptions();
+    EnterLaunchDirectory();
     const HRESULT hr = CreateCoreWebView2EnvironmentWithOptions(nullptr, folder.empty() ? nullptr : folder.c_str(),
                                                                 options.Get(), done.Get());
     if (FAILED(hr)) {
         // No runtime installed, or it cannot start: answered right away.
+        LeaveLaunchDirectory();
         g_envState = EnvState::Failed;
         g_envError = hr;
         auto waiting = std::move(g_envWaiting);
         g_envWaiting.clear();
         for (auto& w : waiting) w(hr);
     }
+}
+
+// The browser process exited: its environment cannot create controls any
+// more, so the next view creates a new one.
+void ForgetEnvironment()
+{
+    if (g_envState != EnvState::Ready) return;
+    g_env.Reset();
+    g_envState = EnvState::Idle;
+}
+
+std::wstring DescribeProcessFailure(ICoreWebView2ProcessFailedEventArgs* args, COREWEBVIEW2_PROCESS_FAILED_KIND kind)
+{
+    std::wstring why = kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED ? L"the WebView2 browser process "
+                                                                                       : L"the WebView2 page process ";
+    COREWEBVIEW2_PROCESS_FAILED_REASON reason = COREWEBVIEW2_PROCESS_FAILED_REASON_UNEXPECTED;
+    int exitCode = 0;
+    bool detailed = false;
+    Com<ICoreWebView2ProcessFailedEventArgs> a = Com<ICoreWebView2ProcessFailedEventArgs>::From(args);
+    if (auto a2 = a.As<ICoreWebView2ProcessFailedEventArgs2>(IID_ICoreWebView2ProcessFailedEventArgs2))
+        detailed = SUCCEEDED(a2->get_Reason(&reason)) && SUCCEEDED(a2->get_ExitCode(&exitCode));
+    if (kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE) return why + L"stopped responding";
+    switch (reason) {
+    case COREWEBVIEW2_PROCESS_FAILED_REASON_LAUNCH_FAILED: why += L"could not be started"; break;
+    case COREWEBVIEW2_PROCESS_FAILED_REASON_CRASHED: why += L"crashed"; break;
+    case COREWEBVIEW2_PROCESS_FAILED_REASON_OUT_OF_MEMORY: why += L"ran out of memory"; break;
+    case COREWEBVIEW2_PROCESS_FAILED_REASON_TERMINATED: why += L"was terminated"; break;
+    default: why += L"exited"; break;
+    }
+    if (detailed) {
+        wchar_t code[64];
+        swprintf_s(code, L" (reason %d, exit code 0x%08X)", static_cast<int>(reason), static_cast<unsigned>(exitCode));
+        why += code;
+    }
+    return why;
 }
 
 }  // namespace
@@ -334,7 +426,7 @@ void WithEnvironment(const std::wstring& userDataFolder, std::function<void(HRES
 struct WebView::Core {
     HWND host = nullptr;
     bool closed = false;
-    std::function<void(HRESULT)> onFailed;
+    std::function<void(const std::wstring&)> onFailed;
     Com<ICoreWebView2Controller> controller;
     Com<ICoreWebView2> webview;
     std::string html;            // the page being shown (or waiting to be shown)
@@ -345,14 +437,22 @@ struct WebView::Core {
     COLORREF background = RGB(244, 245, 247);
     std::wstring lastFind;
 
-    void Fail(HRESULT hr)
+    void Fail(const std::wstring& why)
     {
         if (closed) return;
         if (onFailed) {
             auto f = std::move(onFailed);
             onFailed = nullptr;
-            f(hr);
+            f(why);
         }
+    }
+
+    void Fail(HRESULT hr)
+    {
+        wchar_t why[160];
+        swprintf_s(why, L"it needs the Microsoft Edge WebView2 Runtime, which could not be started (error 0x%08lX)",
+                   static_cast<unsigned long>(hr));
+        Fail(std::wstring(why));
     }
 
     void ApplyAppearance()
@@ -435,7 +535,7 @@ void WebView::Core::Configure()
         c4->put_AllowExternalDrop(FALSE);
 }
 
-WebView::WebView(HWND host, const std::wstring& userDataFolder, std::function<void(HRESULT)> onFailed)
+WebView::WebView(HWND host, const std::wstring& userDataFolder, std::function<void(const std::wstring&)> onFailed)
     : core_(std::make_shared<Core>())
 {
     core_->host = host;
@@ -544,6 +644,25 @@ WebView::WebView(HWND host, const std::wstring& userDataFolder, std::function<vo
                             })
                             .Get(),
                         &token);
+                // A process the page needs has gone: say so instead of
+                // leaving a blank page. A dead browser takes the
+                // environment with it; the next view starts a new one.
+                wv->add_ProcessFailed(
+                    MakeHandler<ICoreWebView2ProcessFailedEventHandler>(
+                        IID_ICoreWebView2ProcessFailedEventHandler,
+                        [weak](ICoreWebView2*, ICoreWebView2ProcessFailedEventArgs* args) -> HRESULT {
+                            COREWEBVIEW2_PROCESS_FAILED_KIND kind{};
+                            if (!args || FAILED(args->get_ProcessFailedKind(&kind))) return S_OK;
+                            if (kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED) ForgetEnvironment();
+                            if (kind != COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED &&
+                                kind != COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED &&
+                                kind != COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE)
+                                return S_OK;   // GPU, utility and the like are restarted by WebView2
+                            if (auto self = weak.lock()) self->Fail(DescribeProcessFailure(args, kind));
+                            return S_OK;
+                        })
+                        .Get(),
+                    &token);
                 wv->add_PermissionRequested(
                     MakeHandler<ICoreWebView2PermissionRequestedEventHandler>(
                         IID_ICoreWebView2PermissionRequestedEventHandler,

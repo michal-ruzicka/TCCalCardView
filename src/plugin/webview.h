@@ -28,9 +28,10 @@ public:
     enum class ScrollKind { LineUp, LineDown, PageUp, PageDown, Top, Bottom, Left, Right };
 
     // Starts creating the control as a child of host. onFailed runs (on the
-    // UI thread) if WebView2 cannot be started, e.g. when the runtime is
-    // missing; the caller then falls back to the text view.
-    WebView(HWND host, const std::wstring& userDataFolder, std::function<void(HRESULT)> onFailed);
+    // UI thread), with a sentence saying why, if WebView2 cannot be started
+    // (e.g. the runtime is missing) or one of its processes needed for the
+    // page fails later; the caller then falls back to the text view.
+    WebView(HWND host, const std::wstring& userDataFolder, std::function<void(const std::wstring&)> onFailed);
     ~WebView();
     WebView(const WebView&) = delete;
     WebView& operator=(const WebView&) = delete;

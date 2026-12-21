@@ -95,8 +95,8 @@ if(WIN32)
     # Runtime that Windows provides. NuGet publishes a SHA-512 of the package
     # as well (catalog entry, "packageHash"); it was checked when the pin was
     # set. For an offline build, put the .nupkg into the build folder first.
-    set(TCCV_WEBVIEW2_VERSION "1.0.4370.26")
-    set(TCCV_WEBVIEW2_SHA256 "1c0dacac84b70109b3fd42f90c53a0ba942abc3a87590d7a4e0ccd86e4a06cf4")
+    set(TCCV_WEBVIEW2_VERSION "1.0.4402.50")
+    set(TCCV_WEBVIEW2_SHA256 "ce932a5fc2e49a050839434eec3d31f8ff0b7cb8e2ffcc79cb541b256f4b1f2b")
     set(_wv2_pkg "${CMAKE_BINARY_DIR}/microsoft.web.webview2.${TCCV_WEBVIEW2_VERSION}.nupkg")
     set(_wv2_dir "${CMAKE_BINARY_DIR}/webview2-${TCCV_WEBVIEW2_VERSION}")
     if(NOT EXISTS "${_wv2_pkg}")

@@ -19,6 +19,12 @@ std::wstring Widen(const std::string& utf8);
 std::string Narrow(const std::wstring& wide);
 std::wstring AnsiToWide(const char* ansi);
 
+// The path in a form every Win32 file API opens at any length: made
+// absolute and, from MAX_PATH - 12 characters on, given the \\?\ (or
+// \\?\UNC\ for \\server\share) prefix. Total Commander passes long paths
+// without it and leaves adding it to the plugin.
+std::wstring ExtendedLengthPath(const std::wstring& path);
+
 // Reads a whole file up to maxBytes. False when it cannot be read or is
 // larger: the plugin then declines the file.
 bool ReadFileBytes(const std::wstring& path, size_t maxBytes, std::string& out);
