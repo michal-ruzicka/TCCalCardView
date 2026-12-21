@@ -120,7 +120,7 @@ compiler output”:
 | Exact `cl.exe` version | `19.51.36263` | `build.cmd` (`EXPECTED_CL`) |
 | MSVC toolset (major.minor) | `14.51` | `build.cmd` (`CMAKE_T`), `.vsconfig` (also used by the CI workflow) |
 | Windows SDK | `10.0.26100.0` | `build.cmd` (`CMAKE_SDK`), `.vsconfig` (also used by the CI workflow) |
-| WebView2 SDK | `1.0.4370.26` | `src\CMakeLists.txt` (`TCCV_WEBVIEW2_VERSION`, `TCCV_WEBVIEW2_SHA256`) |
+| WebView2 SDK | `1.0.4402.50` | `src\CMakeLists.txt` (`TCCV_WEBVIEW2_VERSION`, `TCCV_WEBVIEW2_SHA256`) |
 
 The Visual Studio release matters on its own: an update can service the
 toolset libraries (`libcmt.lib`, `libcpmt.lib`, `libvcruntime.lib`) and the
