@@ -175,7 +175,8 @@ Options → Plugins → Lister plugins → Configure → Add**.
 
 - Windows 10 or 11 and Total Commander (32- or 64-bit).
 - The **Microsoft Edge WebView2 Runtime** for the page view; see the next
-  section. Without it, the plugin shows the same information as plain text.
+  section. Without it, or when its process fails, the plugin shows the
+  same information as plain text.
 
 ### What WebView2 Is, and What Gets Installed
 
@@ -257,6 +258,9 @@ MaxFileSizeMB=32        ; larger files are left to Lister
 ShowDetails=1           ; collapsible technical details
 ;UserDataFolder=%LOCALAPPDATA%\TCCalCardView\WebView2
 ```
+
+`UserDataFolder` must be on a local disk: WebView2 does not support a
+profile on a network share.
 
 ## Security and Privacy
 

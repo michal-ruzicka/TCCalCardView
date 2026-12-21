@@ -54,6 +54,7 @@ clang or gcc, which is the quickest way to work on it; see
 | `CONTRIBUTING.md` | Developer documentation (this file); bundled in every release ZIP |
 | `LICENSE.md` | Apache License 2.0; bundled in every release ZIP |
 | `README.md` | End-user documentation; bundled in every release ZIP |
+| `Revolut.Me.png` | The Revolut button of the README's *Support* section |
 | `setup-build-environment-example.cmd` | One-shot script: downloads sources from GitHub, installs Visual Studio Build Tools, and runs `build.cmd`; designed for VMs and Windows Sandbox |
 
 ## Build
@@ -111,7 +112,7 @@ Four independent sources of non-determinism are eliminated:
 | Absolute source paths in debug info | Compiler flag `/pathmap:<src-dir>=./` strips the machine-local prefix |
 | File modification times in ZIP entries | Normalized to `release-date=` read from `src\pluginst.inf` |
 
-Four additional parameters are pinned so that “same source” also means “same
+Five additional parameters are pinned so that “same source” also means “same
 compiler output”:
 
 | Parameter | Pinned to | Files that must match |
@@ -437,7 +438,10 @@ so Total Commander tries the next plugin. The page view lives in
 `webview.cpp`:
 
 - One WebView2 environment per Total Commander process, created on first
-  use, with its profile in `%LOCALAPPDATA%\TCCalCardView\WebView2`.
+  use, with its profile in `%LOCALAPPDATA%\TCCalCardView\WebView2`. Its
+  browser processes start from the system folder, not from Total
+  Commander's current folder (the viewed file's, which may be a network
+  share), so they neither fail on such a folder nor keep it in use.
 - **No network.** The browser processes start with switches that make every
   host name unresolvable and send every connection to a proxy that does not
   exist (`--host-resolver-rules`, `--proxy-server`), and with Chromium's
@@ -460,7 +464,12 @@ so Total Commander tries the next plugin. The page view lives in
   and Esc are still passed to Lister, but plain letters (`N`, `P`, `1`–`7`)
   go to the page.
 - Without the WebView2 Runtime (or with `Renderer=text`), the plugin shows
-  the text rendering in a read-only edit control.
+  the text rendering in a read-only edit control. So it does when a
+  WebView2 process fails to start, crashes, hangs or exits, with a line
+  giving WebView2's reason; the next file starts WebView2 afresh.
+- Total Commander passes paths of 260 characters and more without the
+  `\\?\` prefix; every file access adds it (`ExtendedLengthPath`, in its
+  `\\?\UNC\` form for network shares).
 
 ### Known limitations
 
@@ -550,11 +559,8 @@ developer's machine.
    link references at its end: `[Unreleased]` compares `vX.Y.Z...HEAD`,
    `[vX.Y.Z]` compares with the previous tag or, for the first release,
    points at `releases/tag/vX.Y.Z`), in a final
-   “Bump plugin version to vX.Y.Z” commit. Before the first release, the
-   same commit also drops the “in development” note under the README's
-   first picture and rewords the testing status in both *Known
-   Limitations* sections (README and this file). Development after a
-   release continues as `X.Y.Z-devel` of the next version.
+   “Bump plugin version to vX.Y.Z” commit. Development after a release
+   continues as `X.Y.Z-devel` of the next version.
 2. Open a PR, get it reviewed, and merge into `main`.
 3. On `main`, tag and push:
    ```

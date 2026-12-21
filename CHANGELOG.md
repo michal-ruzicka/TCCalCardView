@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Built with Visual Studio 2026 Build Tools 18.13.1 and against the
+  WebView2 SDK 1.0.4402.50, whose loader is part of the plugin. The
+  oldest WebView2 Runtime it works with is unchanged.
+
 ### Fixed
 
 - **Files on long paths (260 characters and more) on a network share**
